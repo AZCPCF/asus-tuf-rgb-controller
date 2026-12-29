@@ -1,0 +1,37 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Acquire-By-Hash: yes
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Tue, 29 Dec 2026 07:14:48 +0000
+Label: ASUS-TUF-RGB-Controller
+Origin: ASUS-TUF-RGB-Controller
+Suite: stable
+MD5Sum:
+ afd122ccf5c9741426237a6c31c9a119              788 main/binary-amd64/Packages
+ 1d9384844eb0def4015286359cef8e6c              544 main/binary-amd64/Packages.gz
+SHA1:
+ 26bf80ae7ef6d9d61d668360364e555d62597d79              788 main/binary-amd64/Packages
+ 4edc80c9e33f277f635b9e500bd55d3991812ed5              544 main/binary-amd64/Packages.gz
+SHA256:
+ e5aba94a221d14af52810420f78699dfda7d22579d10291bc0ac3a3b7d32a648              788 main/binary-amd64/Packages
+ cfaff2fead9cf8672617d190d4b52c07ef94c9386026fbd4035fedd4f818f4d6              544 main/binary-amd64/Packages.gz
+SHA512:
+ 084d583cf9495f945bab4a0a62ab4f13569c57756837d38d810be8b76c1e62c23ab50823c63015441b6fa07d68c0940fd12c176629e649b2601de7a8b530d54d              788 main/binary-amd64/Packages
+ a2db252f7a8af55bb2472b281be60028f9fcaaf3bb4244a9b03bb5b9331d27620c2854f9e5e20751066e0b458db0502a5da9298b585ffde4c1bdafa183c511f6              544 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCAAdFiEEbFzu7Rz7O6/nQ2cn1IlfgTvvmPIFAmszXegACgkQ1IlfgTvv
+mPK+AQwAm2hjJBUVu+WurlIs9V1uZNShsV3oeCUmutv6d0/Rqkct180uVpLcw/RT
+q/7XDxTJoCTLF5vgBjGPBlPWqVcfCVtI0O4hv0LaKhj5mBxl3bykT5vDb/0IMKDu
+91MZqWpIszWG/oTHBW8o8eV9LUEGnhdYXX3F6hg54TkCAV9agA6ktIIBGPfcpvDG
+0W/+o31Wjiq4gCzKfS+j9ZwTp3siYeum6LEfklokI3wCVIzaRUA+fOK3kAy+9fcX
+8elTwm4o9EH/QtBPYZD0ufRn1sdLwAKESQ14X7MlJH788mG726WHlAjm0wtIoJBI
+jF3pSF8YgxQxssJ8JArys5kyCAh1m2HUuNg9xwqH7hKHHwW1o5PGqsiuSoQIfj8G
+OSJmxx2HZI21uqKpRCegIvUwu6P6zWJXwxFDn+Aa6Avp9GCQ9psH+l5aX71zp6vh
+pDNLNxoXiw7JE5x0aYnsi1aCBvXM8ZCx+IoSYpW9yUcYkMUaYJaOP8UEFN8QLuBR
+3sA96DMi
+=gxKD
+-----END PGP SIGNATURE-----
