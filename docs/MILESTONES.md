@@ -8,8 +8,16 @@
 - [x] 5 Persist settings, integrate login, tray and diagnostics
 - [x] 6 Package desktop and policy, verify dependencies
 - [ ] 6 Test system installation and removal
-- [ ] 7 Run tests, lint, build and fix regressions
-- [ ] 7 Measure desktop resource use
+- [x] 7 Run tests, lint, build and fix regressions
+- [x] 7 Measure desktop resource use
 - [ ] 8 Document, configure CI, review changes and secrets
 - [ ] 8 Publish repository
 - [ ] 8 Release tagged artifacts
+
+## Release gates
+- [x] Check desktop entry, simulate dependency resolution, unpack/remove in a private dpkg root
+- [x] Record native screenshots, warm startup and idle sample
+- [ ] Verify older Debian baseline in hosted CI
+- [ ] Verify physical changes and real desktop integration with owner consent
+- [ ] Measure cold startup and tray usage
+- [ ] Revisit standalone distribution once the system helper can be deployed separately

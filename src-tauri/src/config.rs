@@ -93,7 +93,11 @@ mod tests {
     #[test]
     fn profile_contract() {
         let mut c = Config::default();
-        let p:Profile=serde_json::from_str(r#"{"name":"Night","lighting":{"color":{"rgb":[1,2,3],"mode":0,"speed":2},"brightness":1,"behavior":null}}"#).unwrap();
+        let envelope: serde_json::Value =
+            serde_json::from_str(include_str!("../../tests/profile.json")).unwrap();
+        assert_eq!(envelope["version"], 1);
+        let p: Profile = serde_json::from_value(envelope["profile"].clone()).unwrap();
+        assert_eq!(serde_json::to_value(&p).unwrap(), envelope["profile"]);
         c.profiles.push(p.clone());
         let mut copy: Config = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
         assert!(copy.validate().is_ok());

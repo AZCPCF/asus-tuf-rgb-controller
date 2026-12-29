@@ -461,3 +461,32 @@ pre {
     transition: none !important;
   }
 }
+main.lighting {
+  gap: 12px;
+  padding-block: 18px;
+}
+.lighting .preview {
+  padding: 10px 18px;
+  gap: 4px;
+}
+.lighting .keyboard {
+  max-width: 640px;
+  gap: 3px;
+  padding: 8px;
+}
+.lighting .keyboard > div {
+  height: 21px;
+}
+.lighting .keyboard > div:first-child {
+  height: 17px;
+}
+.lighting .grid section {
+  padding: 14px;
+  gap: 10px;
+}
+.lighting .actions {
+  position: sticky;
+  bottom: 0;
+  background: #111317;
+  padding: 6px 0;
+}

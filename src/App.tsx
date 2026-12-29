@@ -38,6 +38,7 @@ export default function App() {
   const [color, paint] = useState<Color>(initial),
     [brightness, dim] = useState<number | null>(null),
     [behavior, flags] = useState<Flags | null>(null);
+  const [request, pending] = useState<Lighting | null>(null);
   const [editing, edit] = useState<string | null>(null),
     [dialog, ask] = useState<"firmware" | "profile" | "behavior" | null>(null);
   async function refresh(reset = false) {
@@ -125,6 +126,14 @@ export default function App() {
     navigate(1);
   }
   function apply(l: Lighting) {
+    if (l.behavior) {
+      pending(l);
+      ask("behavior");
+      return;
+    }
+    write(l);
+  }
+  function write(l: Lighting) {
     const selected = l.color?.rgb;
     task(
       async () => {
@@ -206,7 +215,7 @@ export default function App() {
           <code>v{s.version}</code>
         </footer>
       </aside>
-      <main>
+      <main className={page === 1 ? "lighting" : ""} key={page}>
         <header>
           <h1>{pages[page]}</h1>
           <div className="line">
@@ -399,6 +408,16 @@ export default function App() {
                 <RotateCcw />
                 {t("Reset draft", "بازنشانی")}
               </button>
+              {bright && rgb && (
+                <button
+                  disabled={disabled}
+                  onClick={() =>
+                    apply({ color: null, brightness, behavior: null })
+                  }
+                >
+                  {t("Brightness only", "فقط روشنایی")}
+                </button>
+              )}
               {rgb && (
                 <button disabled={disabled} onClick={() => ask("firmware")}>
                   {t("Save to BIOS", "ذخیره در بایوس")}
@@ -469,7 +488,12 @@ export default function App() {
                         {x}
                       </label>
                     ))}
-                    <button disabled={disabled} onClick={() => ask("behavior")}>
+                    <button
+                      disabled={disabled}
+                      onClick={() =>
+                        apply({ color: null, brightness: null, behavior })
+                      }
+                    >
                       {t("Apply behavior only", "فقط اعمال رفتار")}
                     </button>
                   </>
@@ -585,7 +609,7 @@ export default function App() {
                   () => api.firmware(color),
                   t("RGB save request accepted", "درخواست ذخیره پذیرفته شد"),
                 );
-              else apply({ color: null, brightness: null, behavior });
+              else if (request) write(request);
               ask(null);
             }}
           >
@@ -616,7 +640,9 @@ export default function App() {
                       " will be sent to firmware and may survive reboot. Brightness, behavior and login settings are separate.",
                       " در میان‌افزار ذخیره می‌شود و ممکن است ماندگار باشد. مستقل از ورود و روشنایی است.",
                     )
-                  : t("Persistence is unknown.", "ماندگاری نامشخص است.")}
+                  : t("Persistence is unknown.", "ماندگاری نامشخص است.") +
+                    " · " +
+                    request?.behavior?.map(Number).join(" ")}
               </p>
             )}
             <div className="actions">

@@ -26,6 +26,17 @@ export default function Profiles({
 }: Props) {
   const [exchange, show] = useState<string | null>(null);
   const [remove, select] = useState<Profile>();
+  function duplicate(p: Profile) {
+    const base = Array.from(p.name).slice(0, 33).join("");
+    let n = 2;
+    while (
+      c.profiles.some(
+        (x) => x.name.toLowerCase() === (base + " (" + n + ")").toLowerCase(),
+      )
+    )
+      n++;
+    return add({ ...p, name: base + " (" + n + ")" });
+  }
   function add(p: Profile) {
     return save({ profiles: [p, ...c.profiles] });
   }
@@ -66,7 +77,7 @@ export default function Profiles({
               <button
                 title={t("Duplicate", "تکثیر")}
                 disabled={busy}
-                onClick={() => task(() => add({ ...p, name: p.name + " (2)" }))}
+                onClick={() => task(() => duplicate(p))}
               >
                 <Copy />
               </button>
