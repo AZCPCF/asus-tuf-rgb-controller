@@ -83,6 +83,31 @@ const keys = [
   ...typing.flatMap((s, i) => row(s, 16, 49 + i * 38)),
   ...pad.flatMap((s, i) => row(s, 630, 49 + i * 38)),
 ];
+// Only the edges of these light panels show between the keys. Feather
+// them with fixed vector layers instead of blurring the entire board.
+const backlight = [
+  [17, 16, 590, 25],
+  [17, 50, 598, 188],
+  [631, 16, 158, 222],
+].map(([x, y, width, height]) => (
+  <g key={x + "-" + y}>
+    {[0.04, 0.13, 0.28, 0.46, 0.63, 0.8, 1].map((opacity, i) => {
+      const inset = (i - 3) * 2;
+      return (
+        <rect
+          key={i}
+          x={x + inset}
+          y={y + inset}
+          width={width - 2 * inset}
+          height={height - 2 * inset}
+          rx={Math.max(1, 4 - inset)}
+          fillOpacity={opacity}
+        />
+      );
+    })}
+  </g>
+));
+
 export default memo(function Keyboard({
   rgb,
   level,
@@ -112,9 +137,6 @@ export default memo(function Keyboard({
             <stop stopColor="white" stopOpacity=".4" />
             <stop offset="1" stopColor="white" stopOpacity=".04" />
           </linearGradient>
-          <filter id="bleed" x="-4%" y="-10%" width="108%" height="120%">
-            <feGaussianBlur stdDeviation="3" />
-          </filter>
         </defs>
         <rect x="1" y="2" width="804" height="254" rx="13" fill="#060709" />
         <rect
@@ -136,10 +158,8 @@ export default memo(function Keyboard({
           stroke="#131417"
           strokeWidth="2"
         />
-        <g filter="url(#bleed)" opacity={level * 0.52} fill={hex(rgb)}>
-          <rect x="17" y="16" width="590" height="25" />
-          <rect x="17" y="50" width="598" height="188" />
-          <rect x="631" y="16" width="158" height="222" />
+        <g opacity={level * 0.52} fill={hex(rgb)}>
+          {backlight}
         </g>
         {keys}
       </svg>

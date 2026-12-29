@@ -507,10 +507,11 @@ h1 {
 }
 .board svg {
   display: block;
-  width: 100%;
+  /* Match the SVG viewBox so the shadow hugs the frame at any window size. */
+  width: min(100%, calc(var(--board-height, 270px) * 806 / 257));
   height: auto;
-  max-height: 270px;
-  filter: drop-shadow(0 9px 10px #0007);
+  border-radius: 1.6% / 5%;
+  box-shadow: 0 9px 20px #0007;
 }
 .hero .board {
   padding: clamp(26px, 3vw, 42px) 4.5%;
@@ -589,8 +590,8 @@ main.lighting {
 .studio .board {
   padding: 10px 16px 18px;
 }
-.studio svg:not(small svg) {
-  max-height: clamp(154px, 25vh, 245px);
+.studio .board svg {
+  --board-height: clamp(154px, 25vh, 245px);
 }
 .lighting .grid {
   grid-template-columns: 1.06fr 1fr;
@@ -882,7 +883,7 @@ dialog .facts {
     padding: 4px 10px 12px;
   }
   .studio .board svg {
-    max-height: 105px;
+    --board-height: 105px;
   }
   .studio > header {
     padding-top: 8px;

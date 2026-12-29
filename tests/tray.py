@@ -68,14 +68,16 @@ def measure(app, label, visible):
     assert app.poll() is None
     assert len(windows()) == int(visible)
     children = Path(f"/proc/{app.pid}/task/{app.pid}/children").read_text().split()
-    total = 0
+    total = swapped = 0
     names = []
     for pid in [app.pid, *children]:
         path = Path(f"/proc/{pid}")
         names.append((path / "comm").read_text().strip())
         lines = (path / "smaps_rollup").read_text().splitlines()
         total += int(next(line.split()[1] for line in lines if line.startswith("Pss:")))
-    print(f"{label}: {total / 1024:.1f} MiB PSS, {names}", flush=True)
+        swapped += int(next(line.split()[1] for line in lines if line.startswith("SwapPss:")))
+    print(f"{label}: {total / 1024:.1f} MiB PSS, "
+          f"{swapped / 1024:.1f} MiB SwapPSS, {names}", flush=True)
     assert any(n.startswith("WebKitWeb") for n in names) == visible
 
 
@@ -85,6 +87,16 @@ def exercise(app, watcher):
     subprocess.run([APP], check=True, timeout=10)
     settle(8)
     measure(app, "visible", True)
+    if os.getenv("TUF_BENCH_OPEN") == "1":
+        # These tray items navigate to Profiles and Overview. Neither writes.
+        for _ in range(10):
+            for prefix in ("Apply", "Show"):
+                watcher.select(prefix)
+                settle(0.35)
+        settle(5)
+        measure(app, "after 20 page changes", True)
+        settle(20)
+        measure(app, "settled after navigation", True)
     for action in ["Apply", "Show"]:
         close()
         settle(12)

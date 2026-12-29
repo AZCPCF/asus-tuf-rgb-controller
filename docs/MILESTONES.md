@@ -29,3 +29,5 @@
 - [x] Publish v0.1.1 and verify the release assets
 - [x] Sign the amd64 APT archive, test live installation resolution and verify the downloaded Debian package
 - [x] Install 0.1.2 locally and verify tray memory and window reactivation on Mint
+- [x] Publish v0.1.2 and verify the signed APT upgrade from 0.1.1
+- [x] Measure settled open editor below 200 MiB PSS on Mint X11 and compare preview latency

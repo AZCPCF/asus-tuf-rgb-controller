@@ -55,3 +55,19 @@ The renderer exited on close. A WebKit network process stayed resident after fir
 On Debian-based development machines install xvfb, xauth, dbus-daemon, python3-dbus, python3-gi and python3-xlib. Run `scripts/test-tray.sh` after a release build. It checks startup without a watcher, tray-only login, second-instance activation, renderer teardown, profile and status menu actions and explicit Quit. It never requests a hardware write.
 
 On the FX506HC running the installed 0.1.2 package under Mint 22.3, the process tree used 235.1 MiB PSS six seconds after launch and 122.0 MiB twelve seconds after closing to the tray. Launching again reopened the editor in the running process. The reopened application used 237.2 MiB about 20 seconds later, above the 200 MiB visible target. These desktop readings are separate from the controlled Xvfb comparison.
+
+## Open editor on Mint X11
+
+On the FX506HC under Mint 22.3, the installed 0.1.2 binary and the optimized release build ran sequentially at 1080×735 on the real X11 desktop. Each had temporary settings, a private D-Bus session and a tray watcher. Measurements sum PSS across the controller and both WebKit children. SwapPSS was zero throughout. Shared library residency and system load affect these samples.
+
+| Sample (MiB PSS) | 0.1.2 | Optimized | Optimized repeat |
+| --- | ---: | ---: | ---: |
+| Overview at 12 s | 245.8 | 189.2 | 192.0 |
+| Profiles | 251.9 | 191.5 | 190.9 |
+| Back on Overview | 258.4 | 195.1 | 194.5 |
+| 5 s after 20 rapid page switches | 282.7 | 201.4 | 201.9 |
+| 25 s after switches | — | — | 198.0 |
+
+The 200 MiB target applies to the settled open editor. It is not a peak limit. Median tray menu selection to visible page change was 65 ms on 0.1.2 and 35 and 62 ms in the two optimized runs. On a separate private Xvfb desktop, 20 alternating red and cyan preview clicks gave a median 62 ms to a changed key pixel on 0.1.2 and 60 ms on the optimized build. These small samples check for regressions and do not establish a guaranteed speedup.
+
+Run `TUF_BENCH_OPEN=1 scripts/test-tray.sh` to exercise the navigation sequence on Xvfb. Pass a release binary path as the first argument to compare builds. Use a single test build at a time. Xvfb memory differs from the hardware desktop. To repeat on Mint, quit the previous instance, launch the release build and sum the Pss and SwapPss lines in /proc/PID/smaps_rollup for the app and each child at the intervals above. Alternate Profiles and Overview ten times without applying a profile.

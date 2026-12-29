@@ -64,6 +64,21 @@ fn main() {
         eprintln!("Run the desktop as a normal user.");
         std::process::exit(1)
     }
+    // Set process-local defaults before GTK or Tauri starts any threads.
+    // The X11 editor uses SVG and CSS, with no video or WebGL surfaces.
+    if std::env::var_os("DISPLAY").is_some()
+        && std::env::var_os("WAYLAND_DISPLAY").is_none()
+        && std::env::var_os("TUF_RGB_DEFAULT_RENDERER").is_none()
+    {
+        for (option, value) in [
+            ("WEBKIT_DISABLE_DMABUF_RENDERER", "1"),
+            ("JSC_useJIT", "false"),
+        ] {
+            if std::env::var_os(option).is_none() {
+                std::env::set_var(option, value);
+            }
+        }
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             let handle = app.clone();
