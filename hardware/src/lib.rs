@@ -132,6 +132,26 @@ impl Operation {
         Ok(out)
     }
 }
+fn run(sys: &Path, request: &str) -> Result<()> {
+    if request.len() > 512 {
+        return Err("Request too large".into());
+    }
+    let op: Operation = serde_json::from_str(request).map_err(|_| "Invalid operation or values")?;
+    let commands = op.commands(&discover(sys))?;
+    for (name, value) in commands {
+        use std::io::Write;
+        fs::OpenOptions::new()
+            .write(true)
+            .open(sys.join(LED).join(name))
+            .and_then(|mut f| f.write_all(value.as_bytes()))
+            .map_err(|e| format!("{name}: {e}. Earlier changes may have applied."))?;
+    }
+    Ok(())
+}
+pub fn execute(request: &str) -> Result<()> {
+    run(Path::new("/sys"), request)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,5 +218,29 @@ mod tests {
         })
         .commands(&d)
         .is_err());
+    }
+
+    #[test]
+    fn helper() {
+        let tmp = fixture();
+        let root = tmp.path();
+        for bad in [
+            r#"{"path":"/tmp"}"#,
+            r#"{"apply":{"brightness":1,"path":"/tmp"}}"#,
+            r#"{"apply":{"brightness":4,"color":{"rgb":[1,2,3],"mode":0,"speed":1}}}"#,
+        ] {
+            assert!(run(root, bad).is_err())
+        }
+        let led = root.join(LED);
+        assert_eq!(read(&led, "kbd_rgb_mode"), "");
+        run(
+            root,
+            r#"{"apply":{"brightness":0,"behavior":[true,false,false,true]}}"#,
+        )
+        .unwrap();
+        assert_eq!(read(&led, "brightness"), "0");
+        assert_eq!(read(&led, "kbd_rgb_state"), "0 1 0 0 1");
+        fs::remove_file(led.join("brightness")).unwrap();
+        assert!(run(root, r#"{"apply":{"brightness":0}}"#).is_err());
     }
 }
