@@ -2,19 +2,19 @@ Acquire-By-Hash: yes
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Tue, 29 Dec 2026 08:36:23 +0000
+Date: Tue, 29 Dec 2026 09:04:01 +0000
 Label: ASUS-TUF-RGB-Controller
 Origin: ASUS-TUF-RGB-Controller
 Suite: stable
 MD5Sum:
- 469df570693ff9e8b0b72179f19b8884              788 main/binary-amd64/Packages
- ad08b0e53dada530dca65287b3a69586              546 main/binary-amd64/Packages.gz
+ 8274b3e6de11bf0055e71c491bdff959              788 main/binary-amd64/Packages
+ 1d8f6b5f674ead1a2105668ed5045ba7              545 main/binary-amd64/Packages.gz
 SHA1:
- a77d0ff4f8222ee719c6c7caa724982f71431c1c              788 main/binary-amd64/Packages
- 7a80f6695269c7c2653a98a5a3ec111690d0a1f6              546 main/binary-amd64/Packages.gz
+ 8522ec5e6dc123eaaaa509135f83ec9e92f28efe              788 main/binary-amd64/Packages
+ ee201ccc9ee3fd476118152c713775c6d7bbc7e7              545 main/binary-amd64/Packages.gz
 SHA256:
- 58b96d13a211289fa13d70fd02905bab3a2fcd5c2ca3c05bd65b7d55f23260bc              788 main/binary-amd64/Packages
- fb729e3068d92f1b0b837dbecc381fa35e5abfcd5ee91c48c9c23952c7a58a9b              546 main/binary-amd64/Packages.gz
+ 9a4bc9abefb40b98b2f4c820da6cbed53fa6db8069c5787b5f8210ce9948b10a              788 main/binary-amd64/Packages
+ 01ac4b7c978865dfdff4208d2aca68b0907665ded75a88e248dfd58b000beacf              545 main/binary-amd64/Packages.gz
 SHA512:
- 4aeaf215bf6aba4e20dd9f31c3b3ee0aa804c22ccf7a82b8e3090eb1ce85de2648f951ed4f1d2d0ffb00c3e3008f53a9331f87dae934a97191a721bbcb1bc083              788 main/binary-amd64/Packages
- 827ccb5eedbed79256403578b871439e895cafa75eb7b5b36cd50bd76c7a6ed2d31fa23938632a56a26be182a78caf19087a54c8cbd7ee519f04be8691e30da3              546 main/binary-amd64/Packages.gz
+ df72c321431e6aea655a57642652b83fbcb856cdde68f42cc15a65a8bf5c59eb8506cc1d23fc05aa0b2206caeca6650b0f8e1df0bb63f014131b8f3559d7255c              788 main/binary-amd64/Packages
+ 8c23b8237280f86d7cfc612e3e3aaf4a26557251ed12530fe6c62065d5fb0e39a9d6fc2c3685bab8c15997ca051212978eebca2b07612dced712a4552e3592b3              545 main/binary-amd64/Packages.gz

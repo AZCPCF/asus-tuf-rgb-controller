@@ -1,0 +1,16 @@
+Package: asus-tuf-rgb-controller
+Architecture: amd64
+Version: 0.1.4
+Priority: optional
+Maintainer: AZCPCF
+Installed-Size: 10068
+Depends: pkexec, libglib2.0-bin, libc6 (>= 2.34), libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
+Filename: pool/main/asus-tuf-rgb-controller_0.1.4_amd64.deb
+Size: 3918350
+MD5sum: 1cea47a352eeb3cd017b56a221f35d37
+SHA1: 8aea2399f59db00a8acabc80f45341694df6ffb0
+SHA256: fd29a8db8c06855b0ca83886bb06844e699aa87feed77784c45571fbaf09ef6c
+SHA512: 561d155df2a4c1bc2593be91bfaeefc1652460977fba4abfe95af4ec029e0fd61044770d9ec178101c4941a80707bcace804b18d5b8d20abd6644c46f82f88f0
+Description: Community keyboard lighting controls for ASUS TUF laptops
+ Independent community utility for controlling keyboard brightness and RGB on supported ASUS TUF laptops.
+
