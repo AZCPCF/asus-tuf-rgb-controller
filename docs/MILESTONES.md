@@ -11,13 +11,13 @@
 - [x] 7 Run tests, lint, build and fix regressions
 - [x] 7 Measure desktop resource use
 - [x] 8 Document, configure CI, review changes and secrets
-- [ ] 8 Publish repository
-- [ ] 8 Release tagged artifacts
+- [x] 8 Publish repository
+- [x] 8 Release tagged artifacts for v0.1.0
 
 ## Release gates
 - [x] Check desktop entry, simulate dependency resolution, unpack/remove in a private dpkg root
 - [x] Record native screenshots, warm startup and idle sample
-- [ ] Verify older Debian baseline in hosted CI
+- [x] Verify Debian 12 build in hosted CI for v0.1.0
 - [ ] Verify physical changes and real desktop integration with owner consent
 - [ ] Measure cold startup and tray usage
 - [ ] Revisit standalone distribution once the system helper can be deployed separately

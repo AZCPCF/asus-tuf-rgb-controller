@@ -6,7 +6,7 @@ Independent Linux keyboard lighting utility for the ASUS TUF Gaming F15 FX506HC.
 
 ## Install
 
-Use the amd64 Debian package and checksum from a verified build. From their directory run
+Download the amd64 Debian package and SHA256SUMS from the [latest release](https://github.com/AZCPCF/asus-tuf-rgb-controller/releases/latest). From their directory run
 
 ```sh
 sha256sum -c SHA256SUMS

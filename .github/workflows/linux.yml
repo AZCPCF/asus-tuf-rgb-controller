@@ -67,6 +67,13 @@ jobs:
         with:
           name: debian-amd64
           path: release
-      - run: gh release create v0.1.1 --verify-tag --title "ASUS TUF RGB Controller 0.1.1" --notes-file CHANGELOG.md release/*
+      - name: Verify release downloads and publish
+        run: |
+          (cd release && sha256sum -c SHA256SUMS)
+          cp docs/releases/v0.1.1.md "$RUNNER_TEMP/notes.md"
+          printf '\n### SHA256\n\n```text\n' >> "$RUNNER_TEMP/notes.md"
+          cat release/SHA256SUMS >> "$RUNNER_TEMP/notes.md"
+          printf '```\n' >> "$RUNNER_TEMP/notes.md"
+          gh release create v0.1.1 --verify-tag --title "ASUS TUF RGB Controller 0.1.1" --notes-file "$RUNNER_TEMP/notes.md" release/asus-tuf-rgb-controller_amd64.deb release/SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}

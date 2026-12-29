@@ -1,5 +1,5 @@
 # Installation and removal
-Use an amd64 desktop with a PolicyKit authentication agent, GTK 3, WebKitGTK 4.1, Ayatana AppIndicator and an ASUS WMI kernel interface. Mint 22.x and Ubuntu 24.04 are the primary targets for the local glibc 2.39 build. Debian 12 compatibility depends on a build made on the older baseline. CI targets Debian 12 and has not run yet. Check with `getconf GNU_LIBC_VERSION` and `dpkg-deb -I`. Do not replace system glibc.
+Use an amd64 desktop with a PolicyKit authentication agent, GTK 3, WebKitGTK 4.1, Ayatana AppIndicator and an ASUS WMI kernel interface. Mint 22.x and Ubuntu 24.04 are the primary targets for the local glibc 2.39 build. Debian 12 compatibility depends on a build made on the older baseline. GitHub releases are built on Debian 12. Check with `getconf GNU_LIBC_VERSION` and `dpkg-deb -I`. Do not replace system glibc.
 
 From the directory containing the package and checksum, run
 
@@ -15,7 +15,7 @@ The first run enables launch at login. Settings can disable it. Only login launc
 
 ## Optional password-free temporary lighting
 
-Version 0.1.1 uses a dedicated system group named `tuf-rgb-lighting`. An administrator can create this group and enroll only trusted desktop accounts after reviewing [the security scope](../SECURITY.md). Installation does not create memberships. Check for an existing group with the same name first. After membership changes, sign out completely and sign in again. Check group membership with `id -nG`.
+Follow the [one-time setup and revocation instructions](releases/v0.1.1.md#enable-password-free-lighting-for-your-account). Version 0.1.1 uses a dedicated system group named `tuf-rgb-lighting`. An administrator can create this group and enroll only trusted desktop accounts after reviewing [the security scope](../SECURITY.md). Installation does not create memberships. Check for an existing group with the same name first. After membership changes, sign out completely and sign in again. Check group membership with `id -nG`.
 
 On systems with JavaScript PolicyKit rules, temporary color and brightness requests from an enrolled active local account can then run without prompts across logins. All applications in that session share this access. To stop it, have the administrator remove the membership and sign out. Removing the package removes both helpers, the actions and the rule. Administrator-managed memberships survive removal and would take effect again on reinstall.
 
