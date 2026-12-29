@@ -18,10 +18,14 @@
 - [x] Check desktop entry, simulate dependency resolution, unpack/remove in a private dpkg root
 - [x] Record native screenshots, warm startup and idle sample
 - [x] Verify Debian 12 build in hosted CI for v0.1.0
-- [ ] Verify physical changes and real desktop integration with owner consent
-- [ ] Measure cold startup and tray usage
+- [x] Confirm static cyan at Normal and brightness 3 → 2 → 3 on FX506HC
+- [x] Verify tray and no-tray lifecycle in isolated sessions
+- [ ] Verify optional behavior and firmware persistence with owner consent
+- [x] Measure tray memory before and after releasing the editor
+- [ ] Measure cold startup
 - [ ] Revisit standalone distribution once the system helper can be deployed separately
 
 - [x] Refine lighting controls and keyboard artwork, verify native layouts at 1080×735 and 790×600
 - [x] Publish v0.1.1 and verify the release assets
 - [x] Sign the amd64 APT archive, test live installation resolution and verify the downloaded Debian package
+- [x] Install 0.1.2 locally and verify tray memory and window reactivation on Mint

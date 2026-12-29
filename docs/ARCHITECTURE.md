@@ -7,7 +7,10 @@ Risks include firmware variation, unavailable authorization agents, tray extensi
 
 ## Modules
 - src/api.ts defines IPC types and conversion functions. App.tsx orchestrates page state and dialogs. Controls.tsx renders local edits and Profiles.tsx handles profile management. English and Persian strings are paired at use sites.
-- src-tauri/src/main.rs registers four commands. snapshot reads the current device and settings, save manages a revisioned settings file, and apply and firmware delegate blocking authorization to a worker only on demand.
+- src-tauri/src/main.rs registers five commands. park keeps an in-memory editor draft and destroys the webview when a tray exists. snapshot consumes any saved view once and reads the current device and settings, save manages a revisioned settings file, and apply and firmware delegate blocking authorization to a worker only on demand.
 - config.rs validates and atomically renames JSON. desktop.rs integrates the [Tauri autostart plugin](https://v2.tauri.app/plugin/autostart/), single-instance handling and a watcher-dependent tray. permissions.rs invokes the fixed helper.
 - hardware/src/lib.rs holds the device registry, typed serialization and preflight checks. The desktop routes temporary operations to tuf-lighting, which independently rejects firmware and behavior requests. The regular tuf-hardware binary remains administrator-only. Both share the argument parser in cli.rs. Tests inject an alternate root into private functions only.
 - packaging/ contains the PolicyKit actions and the opt-in group rule. scripts/package.sh builds and bundles. The tag job runs only after the Linux verification job succeeds.
+
+## Tray lifecycle
+The window configuration uses create=false. Setup builds the window on demand unless a watcher and tray are present and a minimized login was requested. Closing to tray hides first. React sends the page, color, brightness, behavior draft and editing name to Rust. The window is destroyed unless a dialog or active task needs to stay open. Automatic last-window exit is prevented only with a tray. Explicit Quit exits. Reopening recreates the window and restores the draft without applying hardware settings or persisting unsaved changes.

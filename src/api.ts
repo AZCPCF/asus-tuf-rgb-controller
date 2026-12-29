@@ -26,7 +26,15 @@ export type Device = {
   brightness: number | null;
   max: number | null;
 };
+export type Draft = {
+  page: number;
+  color: Color;
+  brightness: number | null;
+  behavior: Flags | null;
+  editing: string | null;
+};
 export type Snapshot = {
+  resume?: { draft: Draft | null; destination: number | null };
   device: Device;
   problem: string | null;
   config: Config;
@@ -34,6 +42,7 @@ export type Snapshot = {
   version: string;
 };
 export const api = {
+  park: (draft: Draft) => invoke<void>("park", { draft }),
   read: () => invoke<Snapshot>("snapshot"),
   apply: (lighting: Lighting) => invoke<void>("apply", { lighting }),
   firmware: (color: Color) => invoke<void>("firmware", { color }),

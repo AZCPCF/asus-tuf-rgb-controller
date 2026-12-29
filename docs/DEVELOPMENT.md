@@ -20,6 +20,6 @@ sudo apt install ./release/asus-tuf-rgb-controller_amd64.deb
 The packaging script compiles both locked crates, enables Tauri's custom protocol for bundled static assets, derives the minimum glibc symbol version and calls Tauri's Debian bundler. AppImage is deferred because both the helper and policy require system installation.
 
 ## Release process
-Review the changes, run checks, inspect the package contents and record manual results. Push main to the intended repository. After successful Linux CI and release review, push the annotated v0.1.1 tag. The tag job rebuilds, runs checks and publishes the package with SHA256SUMS using the release job's write permission. Keep the package script, version metadata and workflow tag guard in sync.
+Review the changes, run checks, inspect the package contents and record manual results. Push main to the intended repository. After successful Linux CI and release review, push the annotated v0.1.2 tag. The tag job rebuilds, runs checks and publishes the package with SHA256SUMS using the release job's write permission. Keep the package script, version metadata and workflow tag guard in sync.
 
 Once the GitHub release is verified, [sign and publish the APT update](APT.md#publishing-a-stable-update) from the maintainer workstation.

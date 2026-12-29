@@ -1,3 +1,7 @@
+# 0.1.2
+
+Minimized login starts without a webview on supported desktops. Closing to tray or using Minimize to tray releases the renderer while preserving the lighting draft. The FX506HC editor labels mode 0 Static after physical confirmation at Normal speed. Hardware permissions are unchanged.
+
 # 0.1.1
 
 Separate temporary lighting from firmware and behavior changes. Add optional active-local access for accounts in the administrator-managed tuf-rgb-lighting group. No account is added automatically. All applications in an enrolled session can change temporary RGB and brightness. Restart the desktop application after upgrading.

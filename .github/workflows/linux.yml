@@ -54,7 +54,7 @@ jobs:
           path: release/
           if-no-files-found: error
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.2'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -70,10 +70,10 @@ jobs:
       - name: Verify release downloads and publish
         run: |
           (cd release && sha256sum -c SHA256SUMS)
-          cp docs/releases/v0.1.1.md "$RUNNER_TEMP/notes.md"
+          cp docs/releases/v0.1.2.md "$RUNNER_TEMP/notes.md"
           printf '\n### SHA256\n\n```text\n' >> "$RUNNER_TEMP/notes.md"
           cat release/SHA256SUMS >> "$RUNNER_TEMP/notes.md"
           printf '```\n' >> "$RUNNER_TEMP/notes.md"
-          gh release create v0.1.1 --verify-tag --title "ASUS TUF RGB Controller 0.1.1" --notes-file "$RUNNER_TEMP/notes.md" release/asus-tuf-rgb-controller_amd64.deb release/SHA256SUMS
+          gh release create v0.1.2 --verify-tag --title "ASUS TUF RGB Controller 0.1.2" --notes-file "$RUNNER_TEMP/notes.md" release/asus-tuf-rgb-controller_amd64.deb release/SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}

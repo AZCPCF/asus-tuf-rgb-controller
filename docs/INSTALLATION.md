@@ -15,7 +15,7 @@ tuf-rgb-controller
 
 Alternatively open the package with your graphical installer. Launch from Utilities as a regular user. The default is administrator authentication for each change. Never enter a password into the application. Review Overview and Settings first. Adjust a draft in Lighting. Brightness only leaves RGB untouched. Apply sends the draft now. Save to BIOS sends the RGB command separately after confirmation. Profiles can be copied as versioned JSON through Export JSON and Import JSON.
 
-The first run enables launch at login. Settings can disable it. Only login launches minimize, and only with a detected tray watcher and successful icon creation. Closing hides the window in that case. Use Quit from the tray to exit. If the panel disappears, relaunch to show the existing window. No lighting is applied on login.
+The first run enables launch at login. Settings can disable it. Only login launches minimize, and only with a detected tray watcher and successful icon creation. With a tray, use **Minimize to tray** or close the window to release the editor. Reopening restores the draft. Ordinary taskbar minimize keeps the editor loaded. A window closed during a pending operation or dialog stays loaded to preserve that interaction. Use Quit from the tray to exit. If the panel disappears, relaunch to show the existing window. No lighting is applied on login.
 
 ## Optional password-free temporary lighting
 

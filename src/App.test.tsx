@@ -21,7 +21,7 @@ beforeEach(() => {
     this.open = true;
   };
   state = {
-    version: "0.1.1",
+    version: "0.1.2",
     tray: false,
     problem: null,
     device: {
@@ -181,5 +181,47 @@ it("starts a profile as an unsaved draft", async () => {
   fireEvent.click(screen.getByText("Night"));
   expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("1");
   expect(api.save).not.toHaveBeenCalled();
+  expect(api.apply).not.toHaveBeenCalled();
+});
+it("unloads the editor with its draft and restores it without applying", async () => {
+  state.tray = true;
+  const park = vi.spyOn(api, "park").mockResolvedValue();
+  await start();
+  click("#FF515D");
+  click("Lighting");
+  click("Low");
+  click("Minimize to tray");
+  expect(park).toHaveBeenCalledOnce();
+  const draft = park.mock.calls[0][0];
+  expect(draft.page).toBe(1);
+  cleanup();
+  state.resume = { draft, destination: null };
+  render(<App />);
+  await screen.findByRole("heading", { name: "Lighting" });
+  expect((screen.getByLabelText("HEX") as HTMLInputElement).value).toBe(
+    "#FF515D",
+  );
+  expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("1");
+  expect(api.apply).not.toHaveBeenCalled();
+  expect(api.save).not.toHaveBeenCalled();
+});
+it("does not unload an open confirmation or offer tray controls without a tray", async () => {
+  const park = vi.spyOn(api, "park").mockResolvedValue();
+  await start();
+  expect(screen.queryByTitle("Minimize to tray")).toBeNull();
+  cleanup();
+  state.tray = true;
+  await start();
+  click("Lighting");
+  click("Save to BIOS");
+  window.dispatchEvent(new Event("park"));
+  expect(park).not.toHaveBeenCalled();
+  expect(api.firmware).not.toHaveBeenCalled();
+});
+it("respects the selected tray destination on a cold open", async () => {
+  state.tray = true;
+  state.resume = { draft: null, destination: 2 };
+  render(<App />);
+  await screen.findByRole("heading", { name: "Profiles" });
   expect(api.apply).not.toHaveBeenCalled();
 });

@@ -40,7 +40,7 @@ The local Mint 22.3 build requires glibc 2.39 or newer. Mint 22 and Ubuntu 24.04
 - Start from Daylight, Gaming or Night on a supported FX506HC. These are editable drafts. Save, edit, duplicate or delete named profiles. Exchange profiles as versioned JSON by copying and pasting. Recent colors are kept locally.
 - Review experimental behavior flags separately. Firmware RGB save requires its own confirmation. No lighting changes occur at launch.
 - Administrators can [opt in selected accounts](docs/INSTALLATION.md#optional-password-free-temporary-lighting) for password-free temporary color and brightness. BIOS and behavior changes remain protected.
-- Choose English or Persian, configure login and use a tray on compatible desktops. No telemetry, updater or polling loop.
+- Choose English or Persian, configure login and use **Minimize to tray** on compatible desktops to release the editor and keep your draft. No telemetry, updater or polling loop.
 
 ![Overview with hardware detection and brightness](docs/overview.png)
 
@@ -50,7 +50,7 @@ Both captures show the actual production app before system installation. The mis
 
 | Laptop | Available evidence | Limitations |
 | --- | --- | --- |
-| TUF Gaming F15 FX506HC | Real device discovery on kernel 6.14, brightness 0–3, owner-tested mode 0 color | Full effect behavior, BIOS persistence and behavior flags need physical validation |
+| TUF Gaming F15 FX506HC | Real device discovery on kernel 6.14, brightness 0–3, owner-confirmed static cyan at Normal | Additional modes, BIOS persistence and behavior flags need physical validation |
 | Other models | Read-only diagnostics | No writes enabled |
 
 If controls are missing, check Settings, the exact DMI string and the LED argument headings. Install the Debian package for the privileged helper and use a desktop PolicyKit agent. Never launch the GUI as root. See [hardware support](docs/HARDWARE_SUPPORT.md) and [security](SECURITY.md).

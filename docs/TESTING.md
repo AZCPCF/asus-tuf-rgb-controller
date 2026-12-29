@@ -18,17 +18,18 @@ Local 0.1.0 results on Mint 22.3 x86_64 with Rust 1.94.0, Node 26 and pnpm 10.32
 - Desktop entry validation, package inspection, SHA256, simulated apt resolution and temporary-root dpkg unpack/removal passed. Host installation, administrator authentication, tray interaction and CI remain pending.
 
 ## Resource sample
-Targets for visible Overview after settling are under 200 MiB proportional memory across the process tree, under 0.5% of one core at idle, under two seconds to a visible window, and a package under 5 MiB. Before the keyboard redesign, on a private 1080×735 Xvfb server, DMA-BUF disabled, one release launch took 1.514 s to a visible window. This is a warm-cache sample, not a cold-start guarantee. Combined PSS of the desktop and two WebKit processes fell from 183 to 179.5 MiB between 15 and 45 seconds. CPU increased by one 100 Hz tick over 30 s, about 0.03% of one core. The archive was 3.47 MiB. Hidden tray memory and real desktop cold start are unmeasured.
+Targets for visible Overview after settling are under 200 MiB proportional memory across the process tree, under 0.5% of one core at idle, under two seconds to a visible window, and a package under 5 MiB. Before the keyboard redesign, on a private 1080×735 Xvfb server, DMA-BUF disabled, one release launch took 1.514 s to a visible window. This is a warm-cache sample, not a cold-start guarantee. Combined PSS of the desktop and two WebKit processes fell from 183 to 179.5 MiB between 15 and 45 seconds. CPU increased by one 100 Hz tick over 30 s, about 0.03% of one core. The archive was 3.47 MiB. Real desktop cold start remains unmeasured. See the tray measurements below.
 
 To repeat, time process launch to first visible window with xdotool, wait 15 s, record Pss from each process's /proc/PID/smaps_rollup and fields 14 and 15 from /proc/PID/stat. Repeat 30 s later. Divide total CPU tick delta by CLK_TCK and elapsed seconds. Check for additional descendants. Record compositor, driver and display scale.
 
 ## FX506HC manual record
 - [x] Linux Mint 22.3, kernel 6.14.0-37-generic. Exact product, vendor, attributes and current 3/3 brightness recorded in [Hardware support](HARDWARE_SUPPORT.md).
-- [x] Owner reported the mode 0 color command. No complete effect names verified.
+- [x] Owner confirmed steady cyan after the temporary mode 0 command at Normal.
 - [x] Isolated first launch created a personal desktop entry with --login and displayed the window without a watcher.
 - [ ] Install the package on a test system. Check the helper and policy are root-owned and non-writable by users. Start normally. Cancel authentication and verify no keyboard change.
+- [x] Temporary helper brightness readback 3 → 2 → 3.
 - [ ] Record original brightness. With the owner present, apply brightness only at each level, refresh after each, then restore the original value.
-- [ ] Only if the owner accepts losing the current unreadable RGB setting, disable behavior, choose #00B4FF and Normal, then Apply. Record visible response. Do not iterate modes.
+- [x] Only if the owner accepts losing the current unreadable RGB setting, disable behavior, choose #00B4FF and Normal, then Apply. Record visible response. Do not iterate modes.
 - [ ] Only if the owner explicitly wants firmware persistence and knows how to restore a preferred color, review the BIOS dialog, first cancel, then confirm once. Reboot with autostart disabled and record visible results. Leave this unchecked otherwise. Do not test experimental behavior writes without separate model evidence.
 - [ ] Test login with and without a watcher. Verify no authentication or hardware change, reopen, choose a profile, quit and disable login. Remove package and verify profiles remain, system action and helper are gone.
 
@@ -36,4 +37,21 @@ To repeat, time process launch to first visible window with xdotool, wait 15 s, 
 
 Run `node tests/check-policy.mjs` to exercise the rule against mocked subjects and check the XML defaults. The package check repeats these assertions on the extracted files. Hardware fixtures cover mixed requests, BIOS rejection, paths, invalid values and volatile commands. The CLI test also checks the temporary executable selects the restricted handler.
 
-On an installed test system, inspect both actions with pkaction. Check the temporary action in an opted-in active local session, an unenrolled account, and a remote session. Verify the protected action still requires authentication without approving any firmware write. Repeat after logout and login, then remove membership and verify access reverts. On Mint 22.3 the local 0.1.1 package was installed and the controller relaunched. An empty temporary request reached the helper without a prompt and was rejected before writing. The protected action required authentication. Remote sessions, revocation and physical writes remain unverified.
+On an installed test system, inspect both actions with pkaction. Check the temporary action in an opted-in active local session, an unenrolled account, and a remote session. Verify the protected action still requires authentication without approving any firmware write. Repeat after logout and login, then remove membership and verify access reverts. On Mint 22.3 the local 0.1.1 package was installed and the controller relaunched. An empty temporary request reached the helper without a prompt and was rejected before writing. The protected action required authentication. Remote sessions and revocation remain unverified. Temporary writes were verified separately on the FX506HC.
+
+## Tray memory verification
+
+On Mint 22.3, the old and optimized release builds ran sequentially under isolated Xvfb displays with temporary configuration, a private D-Bus watcher, and DMA-BUF disabled. Values are summed proportional set sizes (MiB) for the application and its WebKit children. These are individual samples, not maximums or universal guarantees.
+
+| State | 0.1.1 | Optimized build |
+| --- | ---: | ---: |
+| 8 seconds after tray login | 166.7 | 63.8 |
+| 8 seconds after opening | 174.1 | 179.3 |
+| 12 seconds after closing to tray | 169.4 | 96.9 |
+| Second close, after 8 seconds | 173.0 | 96.6 |
+
+The renderer exited on close. A WebKit network process stayed resident after first use. The visible editor showed no measured saving. PSS varies with other applications sharing libraries. Separate native checks covered draft restoration and the explicit tray button.
+
+On Debian-based development machines install xvfb, xauth, dbus-daemon, python3-dbus, python3-gi and python3-xlib. Run `scripts/test-tray.sh` after a release build. It checks startup without a watcher, tray-only login, second-instance activation, renderer teardown, profile and status menu actions and explicit Quit. It never requests a hardware write.
+
+On the FX506HC running the installed 0.1.2 package under Mint 22.3, the process tree used 235.1 MiB PSS six seconds after launch and 122.0 MiB twelve seconds after closing to the tray. Launching again reopened the editor in the running process. The reopened application used 237.2 MiB about 20 seconds later, above the 200 MiB visible target. These desktop readings are separate from the controlled Xvfb comparison.

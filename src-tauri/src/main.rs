@@ -3,7 +3,9 @@ mod config;
 mod desktop;
 mod permissions;
 use config::Config;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
+use tuf_hardware::{Color, Lighting, Operation, Result};
+
 fn path(app: &AppHandle) -> Result<std::path::PathBuf> {
     Ok(app
         .path()
@@ -26,8 +28,6 @@ fn save(app: AppHandle, mut config: Config) -> Result<Config> {
     }
     Ok(config)
 }
-use tauri::Manager;
-use tuf_hardware::{Color, Lighting, Operation, Result};
 
 #[tauri::command]
 async fn apply(lighting: Lighting) -> Result<()> {
@@ -43,9 +43,16 @@ async fn firmware(color: Color) -> Result<()> {
 }
 #[tauri::command]
 fn snapshot(app: AppHandle) -> Result<serde_json::Value> {
-    Ok(
-        serde_json::json!({"config":desktop::settings(&app)?,"tray":app.tray_by_id("keyboard").is_some(),"device":tuf_hardware::detect(),"problem":permissions::diagnostic(),"version":env!("CARGO_PKG_VERSION")}),
-    )
+    let config = desktop::settings(&app)?;
+    let resume = std::mem::take(&mut *app.state::<desktop::Session>().lock().unwrap());
+    Ok(serde_json::json!({
+        "config": config,
+        "resume": resume,
+        "tray": app.tray_by_id("keyboard").is_some(),
+        "device": tuf_hardware::detect(),
+        "problem": permissions::diagnostic(),
+        "version": env!("CARGO_PKG_VERSION")
+    }))
 }
 fn main() {
     if std::fs::read_to_string("/proc/self/status")
@@ -59,7 +66,12 @@ fn main() {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            desktop::show(app)
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || {
+                if let Err(e) = desktop::show(&handle, "open") {
+                    eprintln!("Open failed: {e}")
+                }
+            });
         }))
         .plugin(
             tauri_plugin_autostart::Builder::new()
@@ -67,11 +79,29 @@ fn main() {
                 .arg("--login")
                 .build(),
         )
+        .manage(desktop::Session::default())
+        .on_window_event(desktop::window_event)
         .setup(|app| {
-            desktop::start(app.handle());
+            desktop::start(app.handle())?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![snapshot, save, apply, firmware])
-        .run(tauri::generate_context!())
+        .invoke_handler(tauri::generate_handler![
+            snapshot,
+            save,
+            apply,
+            firmware,
+            desktop::park
+        ])
+        .build(tauri::generate_context!())
         .expect("Desktop startup failed")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
+            {
+                if app.tray_by_id("keyboard").is_some() {
+                    api.prevent_exit()
+                }
+            }
+        })
 }

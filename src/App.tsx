@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  PanelBottomClose,
   Palette,
   Layers,
   SlidersHorizontal,
@@ -49,7 +50,16 @@ export default function App() {
   async function refresh(reset = false) {
     const next = await api.read();
     set(next);
-    if (reset) dim(next.device.brightness);
+    const draft = next.resume?.draft;
+    if (draft) {
+      paint(draft.color);
+      dim(draft.brightness ?? next.device.brightness);
+      flags(draft.behavior);
+      edit(draft.editing);
+      go(draft.page);
+    } else if (reset) dim(next.device.brightness);
+    const destination = next.resume?.destination;
+    if (destination != null) go(destination);
   }
   useEffect(() => {
     const status = () => {
@@ -65,6 +75,16 @@ export default function App() {
       window.removeEventListener("profiles", profiles);
     };
   }, []);
+  function park() {
+    if (!s?.tray || busy || document.querySelector("dialog[open]")) return;
+    api
+      .park({ page, color, brightness, behavior, editing })
+      .catch((e) => fail(String(e)));
+  }
+  useEffect(() => {
+    window.addEventListener("park", park);
+    return () => window.removeEventListener("park", park);
+  });
   async function task(fn: () => Promise<void>, success = "") {
     if (busy) return;
     lock(true);
@@ -269,6 +289,15 @@ export default function App() {
             >
               <RefreshCw />
             </button>
+            {s.tray && (
+              <button
+                title={t("Minimize to tray", "انتقال به سینی سیستم")}
+                disabled={busy}
+                onClick={park}
+              >
+                <PanelBottomClose />
+              </button>
+            )}
           </div>
         </header>
         {(error || message || busy) && (
@@ -482,12 +511,12 @@ export default function App() {
                   <>
                     <h3>
                       <i style={{ background: hex(color.rgb) }} />
-                      {t("RGB color · Mode 0", "رنگ · حالت ۰")}
+                      {t("Static · Mode 0", "رنگ ثابت · حالت ۰")}
                     </h3>
                     <small>
                       {t(
-                        "Speed · Visual effect unverified",
-                        "سرعت · اثر بصری تأیید نشده",
+                        "Speed · Steady color verified at Normal",
+                        "سرعت · رنگ ثابت در سرعت عادی تأیید شده است",
                       )}
                     </small>
                     <div className="segments">
