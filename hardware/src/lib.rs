@@ -2,6 +2,9 @@ use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 const LED: &str = "class/leds/asus::kbd_backlight";
 const FX: &str = "ASUS TUF Gaming F15 FX506HC_FX506HC";
+// Family-level support is not sufficient. Only include effects observed
+// on this exact model, with the expected WMI layout.
+const FX506HC_MODES: &[u8] = &[0, 1, 2, 10];
 pub type Result<T> = std::result::Result<T, String>;
 
 #[derive(Debug, Serialize)]
@@ -38,7 +41,7 @@ fn discover(sys: &Path) -> Device {
         model,
         led: dir.is_dir(),
         modes: if available("kbd_rgb_mode", "cmd mode red green blue speed") {
-            &[0]
+            FX506HC_MODES
         } else {
             &[]
         },
@@ -60,13 +63,19 @@ pub struct Color {
 }
 impl Color {
     pub fn validate(&self) -> Result<()> {
-        if self.mode != 0 || self.speed > 2 {
+        if !FX506HC_MODES.contains(&self.mode)
+            || self.speed > 2
+            || (self.mode == 10 && self.speed != 1)
+        {
             return Err("Unsupported mode or speed".into());
         }
         Ok(())
     }
     fn encode(&self, d: &Device, save: bool) -> Result<String> {
         self.validate()?;
+        if save && self.mode != 0 {
+            return Err("Animated effects are temporary only".into());
+        }
         if !d.modes.contains(&self.mode) {
             return Err("RGB control unavailable".into());
         }
@@ -223,9 +232,68 @@ mod tests {
         assert!(discover(s).max.is_none());
     }
     #[test]
+    fn effect_limits_are_enforced_before_any_write() {
+        let t = fixture();
+        let sys = t.path();
+        let d = discover(sys);
+        assert_eq!(d.modes, FX506HC_MODES);
+        for mode in u8::MIN..=u8::MAX {
+            let c = Color { mode, ..color() };
+            // Pure serialization against a fixture, never a hardware probe.
+            assert_eq!(c.encode(&d, false).is_ok(), FX506HC_MODES.contains(&mode));
+            assert_eq!(c.encode(&d, true).is_ok(), mode == 0);
+        }
+        fs::write(sys.join("class/dmi/id/product_name"), "FX506").unwrap();
+        let unknown = discover(sys);
+        assert!(unknown.modes.is_empty());
+        for &mode in FX506HC_MODES {
+            assert!(Color { mode, ..color() }.encode(&unknown, false).is_err());
+        }
+    }
+
+    #[test]
+    fn native_animations_are_one_temporary_command() {
+        let t = fixture();
+        let sys = t.path();
+        for mode in [1, 2, 10] {
+            let c = Color { mode, ..color() };
+            let request = serde_json::json!({"apply":{"color":c}}).to_string();
+            temporary(sys, &request).unwrap();
+            assert_eq!(
+                read(&sys.join(LED), "kbd_rgb_mode"),
+                format!("0 {mode} 0 180 255 1")
+            );
+            assert!(run(sys, &serde_json::json!({"firmware":c}).to_string()).is_err());
+        }
+        for speed in [0, 2] {
+            assert!(Color {
+                mode: 10,
+                speed,
+                ..color()
+            }
+            .validate()
+            .is_err());
+            for mode in [1, 2] {
+                assert_eq!(
+                    Color {
+                        mode,
+                        speed,
+                        ..color()
+                    }
+                    .encode(&discover(sys), false)
+                    .unwrap(),
+                    format!("0 {mode} 0 180 255 {speed}")
+                );
+            }
+        }
+        assert_eq!(read(&sys.join(LED), "brightness"), "2");
+        assert_eq!(read(&sys.join(LED), "kbd_rgb_state"), "");
+    }
+
+    #[test]
     fn invalid_inputs() {
         assert!(serde_json::from_str::<Color>(r#"{"rgb":[256,0,0],"mode":0,"speed":0}"#).is_err());
-        for m in [1, 9, 10, 12, 255] {
+        for m in [3, 9, 12, 255] {
             assert!(Color { mode: m, ..color() }.validate().is_err())
         }
         assert!(Color {

@@ -1,3 +1,7 @@
+# 0.1.4 (local)
+
+Add FX506HC Breathing, Color cycle and Flash after physical verification. Animated modes are temporary only. Breathing and Color cycle have short reduced-motion-aware previews. Flash is limited to Normal speed and requires confirmation in the GUI. Password-free lighting access now includes these effects.
+
 # 0.1.3
 
 Reduce memory use in the open editor on X11. Draw the keyboard glow and shadow without full-board blur filters. Add an optional navigation stress test and report swap separately. Wayland keeps its default renderer. Lighting permissions, settings and login behavior are unchanged.

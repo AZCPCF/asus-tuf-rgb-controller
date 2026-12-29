@@ -27,7 +27,7 @@ beforeEach(() => {
     device: {
       model: "FX506HC",
       led: true,
-      modes: [0],
+      modes: [0, 1, 2, 10],
       brightness: 2,
       max: 3,
       behavior: true,
@@ -65,13 +65,14 @@ it("keeps color, speed and brightness in the draft until Apply", async () => {
   fireEvent.change(input, { target: { value: "#ABCDEF" } });
   fireEvent.blur(input);
   fireEvent.change(screen.getByLabelText("R"), { target: { value: "5" } });
+  click("Breathing");
   click("Fast");
   click("Low");
   expect(api.apply).not.toHaveBeenCalled();
   click("Apply");
   await screen.findByText("Applied to keyboard");
   expect(api.apply).toHaveBeenCalledWith({
-    color: { rgb: [5, 205, 239], speed: 2, mode: 0 },
+    color: { rgb: [5, 205, 239], speed: 2, mode: 1 },
     brightness: 1,
     behavior: null,
   });
@@ -224,4 +225,78 @@ it("respects the selected tray destination on a cold open", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Profiles" });
   expect(api.apply).not.toHaveBeenCalled();
+});
+it("limits the editor to advertised modes and keeps static free of speed controls", async () => {
+  state.device.modes = [0, 1, 3];
+  await start();
+  click("Lighting");
+  expect(screen.queryByText("Fast")).toBeNull();
+  for (const effect of ["Color cycle", "Flash", "Wave"])
+    expect(screen.queryByText(effect)).toBeNull();
+  click("Breathing");
+  expect(screen.queryByText("Save to BIOS")).toBeNull();
+  click("Static");
+  expect(screen.getByText("Save to BIOS")).toBeTruthy();
+  expect(api.apply).not.toHaveBeenCalled();
+});
+it("plays and ends a local cycle preview and sends only one temporary request", async () => {
+  await start();
+  click("Lighting");
+  click("Color cycle");
+  const board = document.querySelector(".board")!;
+  expect(board.getAttribute("data-motion")).toBe("2");
+  expect(screen.queryByLabelText("HEX")).toBeNull();
+  click("Stop preview");
+  expect(board.getAttribute("data-motion")).toBe("0");
+  click("Play preview");
+  // React uses the WebKit event when jsdom lacks AnimationEvent.
+  const end =
+    "AnimationEvent" in window ? "animationend" : "webkitAnimationEnd";
+  fireEvent(board, new Event(end, { bubbles: true }));
+  await waitFor(() => expect(board.getAttribute("data-motion")).toBe("0"));
+  click("Slow");
+  expect(api.apply).not.toHaveBeenCalled();
+  click("Apply");
+  await screen.findByText("Applied to keyboard");
+  expect(api.apply).toHaveBeenCalledOnce();
+  expect(api.apply).toHaveBeenCalledWith(
+    expect.objectContaining({
+      color: expect.objectContaining({ mode: 2, speed: 0 }),
+    }),
+  );
+  expect(api.save).not.toHaveBeenCalled();
+  expect(api.firmware).not.toHaveBeenCalled();
+});
+it("never plays flash on screen and requires confirmation even for saved profiles", async () => {
+  await start();
+  click("Lighting");
+  click("Breathing");
+  click("Fast");
+  click("Flash");
+  expect(document.querySelector(".board")!.getAttribute("data-motion")).toBe(
+    "0",
+  );
+  expect(screen.queryByText("Fast")).toBeNull();
+  click("Apply");
+  await screen.findByText("Start flashing lights?");
+  click("Cancel");
+  expect(api.apply).not.toHaveBeenCalled();
+  click("Save profile");
+  fireEvent.change(screen.getByLabelText("Name"), {
+    target: { value: "Alert" },
+  });
+  click("Confirm");
+  await screen.findByText("Alert");
+  expect(state.config.profiles[0].lighting.color).toEqual({
+    mode: 10,
+    speed: 1,
+    rgb: [0, 180, 255],
+  });
+  click("Apply");
+  await screen.findByText("Start flashing lights?");
+  expect(api.apply).not.toHaveBeenCalled();
+  click("Confirm");
+  await screen.findByText("Applied to keyboard");
+  expect(api.apply).toHaveBeenCalledOnce();
+  expect(api.firmware).not.toHaveBeenCalled();
 });

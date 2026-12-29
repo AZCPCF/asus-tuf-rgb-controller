@@ -91,6 +91,29 @@ impl Config {
 mod tests {
     use super::*;
     #[test]
+    fn animation_profiles_round_trip_without_enabling_unknown_modes() {
+        let mut c = Config::default();
+        for mode in [1, 2, 10, 3] {
+            c.profiles.push(Profile {
+                name: format!("Effect {mode}"),
+                lighting: Lighting {
+                    color: Some(tuf_hardware::Color {
+                        mode,
+                        speed: 1,
+                        rgb: [0, 180, 255],
+                    }),
+                    brightness: Some(2),
+                    behavior: None,
+                },
+            });
+            let encoded = serde_json::to_string(&c).unwrap();
+            let copy: Config = serde_json::from_str(&encoded).unwrap();
+            assert_eq!(copy.validate().is_ok(), mode != 3);
+            assert_eq!(serde_json::to_string(&copy).unwrap(), encoded);
+        }
+    }
+
+    #[test]
     fn profile_contract() {
         let mut c = Config::default();
         let envelope: serde_json::Value =

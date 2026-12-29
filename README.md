@@ -36,6 +36,9 @@ The local Mint 22.3 build requires glibc 2.39 or newer. Mint 22 and Ubuntu 24.04
 
 ## Using the controller
 
+In the v0.1.4 source build, choose Static, Breathing, Color cycle or Flash in Lighting. Breathing and Color cycle have short local previews. Apply sends the effect once and the keyboard runs it independently. To stop an animation, choose Static and Apply. Flash produces repeated flashes on the physical keyboard. Avoid it if sensitive to flashing lights. The controller asks before starting Flash, including from profiles. Only Static supports Save to BIOS.
+
+
 - Try swatches directly in Overview. Open Lighting to adjust the preview with a color picker, HEX, RGB or presets. Apply sends one request. Brightness only preserves the existing color. Refresh reads hardware on demand.
 - Start from Daylight, Gaming or Night on a supported FX506HC. These are editable drafts. Save, edit, duplicate or delete named profiles. Exchange profiles as versioned JSON by copying and pasting. Recent colors are kept locally.
 - Review experimental behavior flags separately. Firmware RGB save requires its own confirmation. No lighting changes occur at launch.
@@ -50,7 +53,7 @@ Both captures show the actual production app before system installation. The mis
 
 | Laptop | Available evidence | Limitations |
 | --- | --- | --- |
-| TUF Gaming F15 FX506HC | Real device discovery on kernel 6.14, brightness 0–3, owner-confirmed static cyan at Normal | Additional modes, BIOS persistence and behavior flags need physical validation |
+| TUF Gaming F15 FX506HC | Real device discovery on kernel 6.14, brightness 0–3, owner-confirmed Static, Breathing, Color cycle and Flash at Normal | No observed wave. BIOS persistence and behavior flags remain unverified |
 | Other models | Read-only diagnostics | No writes enabled |
 
 If controls are missing, check Settings, the exact DMI string and the LED argument headings. Install the Debian package for the privileged helper and use a desktop PolicyKit agent. Never launch the GUI as root. See [hardware support](docs/HARDWARE_SUPPORT.md) and [security](SECURITY.md).

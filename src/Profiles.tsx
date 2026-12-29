@@ -1,3 +1,4 @@
+import { effectName, automatic } from "./Effects";
 import { useState } from "react";
 import { Copy, Trash2, Plus, Download, Upload } from "lucide-react";
 import {
@@ -16,6 +17,7 @@ type Props = {
   task: (fn: () => Promise<void>, success?: string) => void;
   load: (p: Profile) => void;
   apply: (l: Lighting) => void;
+  modes: number[];
   disabled: boolean;
   busy: boolean;
   starter?: (rgb: RGB, level: number) => void;
@@ -29,6 +31,7 @@ export default function Profiles({
   load,
   apply,
   disabled,
+  modes,
   busy,
   starter,
   create,
@@ -139,13 +142,26 @@ export default function Profiles({
           </header>
           <div className="actions">
             <small>
-              {p.lighting.color && hex(p.lighting.color.rgb)} ·{" "}
+              {p.lighting.color && (
+                <>
+                  {effectName(p.lighting.color.mode, t)}{" "}
+                  {!automatic(p.lighting.color.mode) &&
+                    hex(p.lighting.color.rgb)}{" "}
+                  ·{" "}
+                </>
+              )}
               {t("Brightness", "روشنایی")} {p.lighting.brightness ?? "—"}{" "}
               {p.lighting.behavior &&
                 t(" · Includes behavior flags", " · دارای رفتار")}
             </small>
             <button onClick={() => load(p)}>{t("Edit", "ویرایش")}</button>
-            <button disabled={disabled} onClick={() => apply(p.lighting)}>
+            <button
+              disabled={
+                disabled ||
+                (!!p.lighting.color && !modes.includes(p.lighting.color.mode))
+              }
+              onClick={() => apply(p.lighting)}
+            >
               {t("Apply", "اعمال")}
             </button>
           </div>

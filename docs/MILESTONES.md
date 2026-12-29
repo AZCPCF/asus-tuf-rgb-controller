@@ -33,3 +33,8 @@
 - [x] Measure settled open editor below 200 MiB PSS on Mint X11 and compare preview latency
 - [x] Package, install and test 0.1.3 on FX506HC with Mint X11, including login command, idle CPU, memory, tray teardown and reactivation
 - [ ] Verify a full desktop login after sign-out and repeat first-paint timing
+- [x] Publish v0.1.3 and verify the signed APT upgrade from 0.1.2
+- [x] Cross-check the FX506 family effect IDs and the Linux 6.14 WMI command format
+- [x] Record visual observations on the FX506HC before enabling additional hardware animations
+- [x] Verify on-screen animation previews, profile round trips and temporary-only writes
+- [x] Install v0.1.4 locally and confirm the visible window and installed helpers match the tested package

@@ -111,16 +111,30 @@ const backlight = [
 export default memo(function Keyboard({
   rgb,
   level,
+  motion = 0,
+  speed = 1,
+  onEnd,
 }: {
   rgb: RGB;
   level: number;
+  motion?: number;
+  speed?: number;
+  onEnd?: () => void;
 }) {
   return (
     <div
       dir="ltr"
       className="board"
+      data-motion={motion}
+      onAnimationEnd={onEnd}
       aria-hidden
-      style={{ "--light": hex(rgb), "--power": level } as CSSProperties}
+      style={
+        {
+          "--light": hex(rgb),
+          "--power": level,
+          "--period": [5, 3.5, 2][speed] + "s",
+        } as CSSProperties
+      }
     >
       <svg viewBox="0 0 806 257">
         <defs>
@@ -158,7 +172,7 @@ export default memo(function Keyboard({
           stroke="#131417"
           strokeWidth="2"
         />
-        <g opacity={level * 0.52} fill={hex(rgb)}>
+        <g opacity={level * 0.52} fill="currentColor">
           {backlight}
         </g>
         {keys}

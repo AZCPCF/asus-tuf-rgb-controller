@@ -489,7 +489,8 @@ h1 {
   width: 100%;
   display: grid;
   place-items: center;
-  --glow: color-mix(in srgb, var(--light) calc(var(--power) * 100%), #101114);
+  color: var(--light);
+  --glow: color-mix(in srgb, currentColor calc(var(--power) * 100%), #101114);
   --legend: color-mix(in srgb, var(--glow) 66%, #e5e9f2);
   position: relative;
   isolation: isolate;
@@ -903,5 +904,106 @@ dialog .facts {
   }
   .brightness .line {
     margin: 6px 0;
+  }
+}
+
+.studio .effects {
+  margin: 0;
+  gap: 3px;
+}
+.effects button {
+  flex: auto;
+  padding: 6px 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.effects svg,
+.motion svg {
+  width: 15px;
+  height: 15px;
+}
+.studio .motion {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.studio .draftName {
+  overflow: hidden;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+  max-width: 22%;
+}
+.spectrum {
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #ff6476,
+    #ffb343,
+    #f9df58,
+    #48d78e,
+    #00b4ff,
+    #966dff,
+    #ff77c7
+  );
+}
+.cycleColors {
+  justify-content: center;
+}
+@media (max-width: 1010px) {
+  .effects button {
+    padding: 6px;
+  }
+  .effects svg,
+  .studio .effects ~ .draftName {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .studio > header {
+    padding-inline: 10px;
+  }
+  .effects button {
+    padding: 5px 4px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .motion {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-motion="1"] {
+    animation: breathe var(--period) ease-in-out 2;
+  }
+  .board[data-motion="2"] {
+    animation: spectrum calc(var(--period) * 2) linear 1;
+  }
+}
+@keyframes breathe {
+  50% {
+    color: #101114;
+  }
+}
+@keyframes spectrum {
+  0%,
+  100% {
+    color: #00b4ff;
+  }
+  17% {
+    color: #884fff;
+  }
+  33% {
+    color: #ff4099;
+  }
+  50% {
+    color: #ff5626;
+  }
+  67% {
+    color: #ffdc26;
+  }
+  83% {
+    color: #2bf988;
   }
 }

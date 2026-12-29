@@ -87,3 +87,9 @@ The local Mint 22.3 amd64 package was installed over 0.1.2 on kernel 6.14.0-37-g
 SwapPSS was zero. The open process tree consumed 0.07% of one core over the 15 s idle interval. From a second launch to a painted keyboard, first open took 2.109 s and reopening took 0.412 s. First paint slightly exceeded the two-second goal. Secondary launchers reported a missing AT-SPI bus socket. Screen reader integration was not verified.
 
 In a separate isolated Xvfb session, the installed binary took 1.804 s to paint with the X11 defaults. For 20 clicks per category the median and 95th percentile were 65 and 82 ms for preview color changes, 56 and 79 ms for navigation. A system-renderer comparison run measured 35 and 43 ms for color changes and 35 and 58 ms for navigation. These are individual runs on a virtual display. The optimized path trades some latency in this comparison for lower resident memory. No physical lighting changes were requested.
+
+## Animation verification on FX506HC
+
+The [physical observations](HARDWARE_SUPPORT.md#fx506hc-animations) are for Linux Mint 22.3 and kernel 6.14.0-37-generic. To repeat, record brightness and a preferred static color first. Choose one supported effect at Normal, then Apply. Observe for up to 15 seconds, return to Static and Apply, then check brightness again. Skip Flash if anyone nearby may be sensitive to flashing lights. Its on-screen preview must stay still. Never cycle through numeric modes or use firmware writes for this check.
+
+In the 0.1.4 package on an isolated X11 display, sampled preview pixels dimmed and recovered for Breathing, changed hues for Color cycle and stayed constant for Flash. The two animations ended automatically. Check the effect selector, brightness and actions at 790×600 and 1080×735. Profiles must retain mode and speed, and applying a Flash profile must prompt again.

@@ -33,6 +33,7 @@ import {
 } from "./api";
 import { Brightness, Swatches, Picker } from "./Controls";
 import Keyboard from "./Keyboard";
+import { Studio, automatic, effectName } from "./Effects";
 import Profiles from "./Profiles";
 
 export default function App() {
@@ -159,7 +160,7 @@ export default function App() {
     navigate(1);
   }
   function apply(l: Lighting) {
-    if (l.behavior) {
+    if (l.behavior || l.color?.mode === 10) {
       pending(l);
       ask("behavior");
       return;
@@ -167,7 +168,7 @@ export default function App() {
     write(l);
   }
   function write(l: Lighting) {
-    const selected = l.color?.rgb;
+    const selected = l.color && !automatic(l.color.mode) ? l.color.rgb : null;
     task(
       async () => {
         try {
@@ -194,8 +195,12 @@ export default function App() {
       )}
     </p>
   );
+  const level = (brightness ?? 1) / (d.max ?? 1);
   const preview = (
-    <Keyboard rgb={color.rgb} level={(brightness ?? 1) / (d.max ?? 1)} />
+    <Keyboard
+      rgb={automatic(color.mode) ? initial.rgb : color.rgb}
+      level={level}
+    />
   );
   const model = d.model.replace(/(FX506HC)_FX506HC$/, "$1");
   const hint = t(
@@ -213,7 +218,11 @@ export default function App() {
   const applyButton = (
     <button
       className="primary"
-      disabled={disabled || (!rgb && !bright && !behavior)}
+      disabled={
+        disabled ||
+        (rgb && !d.modes.includes(color.mode)) ||
+        (!rgb && !bright && !behavior)
+      }
       onClick={() => apply(draft)}
     >
       <Check />
@@ -343,29 +352,41 @@ export default function App() {
                 </button>
               </header>
               {preview}
-              <div className="palette">
-                <div>
+              {automatic(color.mode) ? (
+                <div className="palette">
+                  <b>{effectName(color.mode, t)}</b>
                   <small>
-                    {t("Preview color", "رنگ پیش‌نمایش")}{" "}
-                    <span tabIndex={0} title={hint} aria-label={hint}>
-                      <Info />
-                    </span>
+                    {t(
+                      "The keyboard chooses the colors.",
+                      "رنگ‌ها را صفحه‌کلید انتخاب می‌کند.",
+                    )}
                   </small>
-                  <code dir="ltr">{hex(color.rgb)}</code>
                 </div>
-                <Swatches
-                  rgb={color.rgb}
-                  change={(rgb) => paint({ ...color, rgb })}
-                />
-                <input
-                  aria-label={t("Custom preview color", "رنگ دلخواه")}
-                  type="color"
-                  value={hex(color.rgb)}
-                  onChange={(e) =>
-                    paint({ ...color, rgb: parse(e.target.value)! })
-                  }
-                />
-              </div>
+              ) : (
+                <div className="palette">
+                  <div>
+                    <small>
+                      {t("Preview color", "رنگ پیش‌نمایش")}{" "}
+                      <span tabIndex={0} title={hint} aria-label={hint}>
+                        <Info />
+                      </span>
+                    </small>
+                    <code dir="ltr">{hex(color.rgb)}</code>
+                  </div>
+                  <Swatches
+                    rgb={color.rgb}
+                    change={(rgb) => paint({ ...color, rgb })}
+                  />
+                  <input
+                    aria-label={t("Custom preview color", "رنگ دلخواه")}
+                    type="color"
+                    value={hex(color.rgb)}
+                    onChange={(e) =>
+                      paint({ ...color, rgb: parse(e.target.value)! })
+                    }
+                  />
+                </div>
+              )}
             </section>
             <div className="grid">
               <section className="quick">
@@ -474,17 +495,27 @@ export default function App() {
         )}
         {page === 1 && (
           <>
-            <section className="studio">
-              <header>
-                <b>{editing || t("Keyboard preview", "پیش‌نمایش صفحه‌کلید")}</b>
-                <small title={hint}>
-                  {t("Draft", "پیش‌نویس")} <Info />
-                </small>
-              </header>
-              {preview}
-            </section>
+            <Studio
+              color={color}
+              level={level}
+              modes={d.modes}
+              change={paint}
+              t={t}
+              title={editing}
+            />
             <div className="grid">
-              {rgb ? (
+              {rgb && automatic(color.mode) ? (
+                <section className="cycleColors">
+                  <b>{t("Automatic colors", "رنگ‌های خودکار")}</b>
+                  <div className="spectrum" aria-hidden />
+                  <p>
+                    {t(
+                      "All keys cycle through the spectrum together. Switch to Static or Breathing to choose a single color.",
+                      "همه کلیدها هم‌زمان تغییر رنگ می‌دهند. برای انتخاب یک رنگ، حالت ثابت یا تنفس را انتخاب کنید.",
+                    )}
+                  </p>
+                </section>
+              ) : rgb ? (
                 <Picker
                   rgb={color.rgb}
                   recent={c.recent}
@@ -510,30 +541,45 @@ export default function App() {
                 {rgb && (
                   <>
                     <h3>
-                      <i style={{ background: hex(color.rgb) }} />
-                      {t("Static · Mode 0", "رنگ ثابت · حالت ۰")}
+                      {color.mode === 0
+                        ? t("Steady light", "نور ثابت")
+                        : color.mode === 10
+                          ? t("Flashing light · Normal", "نور چشمک‌زن · عادی")
+                          : t("Animation speed", "سرعت پویانمایی")}
                     </h3>
                     <small>
-                      {t(
-                        "Speed · Steady color verified at Normal",
-                        "سرعت · رنگ ثابت در سرعت عادی تأیید شده است",
-                      )}
+                      {color.mode === 0
+                        ? t(
+                            "One color across the keyboard. Apply Static to stop an animation.",
+                            "یک رنگ برای همه کلیدها. برای توقف پویانمایی حالت ثابت را اعمال کنید.",
+                          )
+                        : color.mode === 10
+                          ? t(
+                              "Flashes on and off. No animated preview. Apply Static to stop.",
+                              "نور چشمک می‌زند. نمایش متحرک ندارد. برای توقف حالت ثابت را اعمال کنید.",
+                            )
+                          : t(
+                              "Preview timing is approximate. Apply starts the keyboard animation.",
+                              "زمان نمایش تقریبی است. با اعمال، پویانمایی روی صفحه‌کلید آغاز می‌شود.",
+                            )}
                     </small>
-                    <div className="segments">
-                      {[
-                        t("Slow", "کند"),
-                        t("Normal", "عادی"),
-                        t("Fast", "سریع"),
-                      ].map((x, i) => (
-                        <button
-                          key={i}
-                          aria-pressed={i === color.speed}
-                          onClick={() => paint({ ...color, speed: i })}
-                        >
-                          {x}
-                        </button>
-                      ))}
-                    </div>
+                    {(color.mode === 1 || color.mode === 2) && (
+                      <div className="segments">
+                        {[
+                          t("Slow", "کند"),
+                          t("Normal", "عادی"),
+                          t("Fast", "سریع"),
+                        ].map((x, i) => (
+                          <button
+                            key={i}
+                            aria-pressed={i === color.speed}
+                            onClick={() => paint({ ...color, speed: i })}
+                          >
+                            {x}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
               </section>
@@ -555,7 +601,7 @@ export default function App() {
                 <RotateCcw />
                 {t("Reset draft", "بازنشانی")}
               </button>
-              {rgb && (
+              {rgb && color.mode === 0 && (
                 <button
                   className="secondary"
                   disabled={disabled}
@@ -579,6 +625,7 @@ export default function App() {
         )}
         {page === 2 && (
           <Profiles
+            modes={d.modes}
             {...{ c, t, save, task, load, apply, disabled, busy }}
             starter={
               rgb && bright && d.max === 3
@@ -793,7 +840,9 @@ export default function App() {
                   : t("Save profile", "ذخیره پروفایل")
                 : dialog === "firmware"
                   ? t("Save RGB to BIOS?", "ذخیره در بایوس؟")
-                  : t("Apply all four flags?", "اعمال چهار گزینه؟")}
+                  : request?.color?.mode === 10
+                    ? t("Start flashing lights?", "نور چشمک‌زن فعال شود؟")
+                    : t("Apply all four flags?", "اعمال چهار گزینه؟")}
             </h2>
             {dialog === "profile" ? (
               <input
@@ -806,20 +855,32 @@ export default function App() {
                 placeholder={t("Profile name", "نام پروفایل")}
               />
             ) : (
-              <p>
-                {dialog === "firmware"
-                  ? hex(color.rgb) +
-                    t(
-                      " will be sent to firmware and may survive reboot. Brightness, behavior and login settings are separate.",
-                      " در میان‌افزار ذخیره می‌شود و ممکن است ماندگار باشد. مستقل از ورود و روشنایی است.",
-                    )
-                  : t(
-                      "These settings may persist. Review each one before applying.",
-                      "این موارد ممکن است ماندگار باشند. پیش از اعمال بررسی کنید.",
+              <>
+                {dialog === "behavior" && request?.color?.mode === 10 && (
+                  <p>
+                    {t(
+                      "The whole keyboard will flash repeatedly. Avoid this effect if sensitive to flashing lights. Apply Static to stop it.",
+                      "همه کلیدها چشمک می‌زنند. اگر به نور چشمک‌زن حساسیت دارید، لغو کنید. برای توقف حالت ثابت را اعمال کنید.",
                     )}
-              </p>
+                  </p>
+                )}
+                {(dialog === "firmware" || request?.behavior) && (
+                  <p>
+                    {dialog === "firmware"
+                      ? hex(color.rgb) +
+                        t(
+                          " will be sent to firmware and may survive reboot. Brightness, behavior and login settings are separate.",
+                          " در میان‌افزار ذخیره می‌شود و ممکن است ماندگار باشد. مستقل از ورود و روشنایی است.",
+                        )
+                      : t(
+                          "These settings may persist. Review each one before applying.",
+                          "این موارد ممکن است ماندگار باشند. پیش از اعمال بررسی کنید.",
+                        )}
+                  </p>
+                )}
+              </>
             )}
-            {dialog === "behavior" && (
+            {dialog === "behavior" && request?.behavior && (
               <dl className="facts">
                 {request?.behavior?.map((v, i) => (
                   <div key={i}>
