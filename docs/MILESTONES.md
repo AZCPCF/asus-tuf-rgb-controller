@@ -21,3 +21,5 @@
 - [ ] Verify physical changes and real desktop integration with owner consent
 - [ ] Measure cold startup and tray usage
 - [ ] Revisit standalone distribution once the system helper can be deployed separately
+
+- [x] Refine lighting controls and keyboard artwork, verify native layouts at 1080×735 and 790×600

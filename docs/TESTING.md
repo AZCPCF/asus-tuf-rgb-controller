@@ -12,13 +12,13 @@ apt-get -s install ./release/asus-tuf-rgb-controller_amd64.deb
 
 Local 0.1.0 results on Mint 22.3 x86_64 with Rust 1.94.0, Node 26 and pnpm 10.32.1:
 
-- 10 Vitest checks passed. React edits, profile exchange, confirmation, login, permission failure, behavior flags and brightness run against mocked IPC. The profile format fixture is also consumed by Rust.
+- 12 Vitest checks passed. Overview shortcuts, starter drafts, React edits, profile exchange, confirmation, login, permission failure, behavior flags and brightness run against mocked IPC. The profile format fixture is also consumed by Rust.
 - 5 Rust tests passed across the two crates. Real helper subprocess tests use malformed requests only. Valid write tests target temporary fixtures. Formatting, Clippy, TypeScript, ESLint and production builds passed.
 - Native Tauri startup and navigation ran under Xvfb with a private D-Bus session, isolated home and real read-only hardware discovery. The installed GTK and WebKitGTK runtime libraries were linked using local pkg-config metadata because development packages were unavailable. CI uses standard development packages.
 - Desktop entry validation, package inspection, SHA256, simulated apt resolution and temporary-root dpkg unpack/removal passed. Host installation, administrator authentication, tray interaction and CI remain pending.
 
 ## Resource sample
-Targets for visible Overview after settling are under 200 MiB proportional memory across the process tree, under 0.5% of one core at idle, under two seconds to a visible window, and a package under 5 MiB. On a private 1080×735 Xvfb server, DMA-BUF disabled, one release launch took 1.514 s to a visible window. This is a warm-cache sample, not a cold-start guarantee. Combined PSS of the desktop and two WebKit processes fell from 183 to 179.5 MiB between 15 and 45 seconds. CPU increased by one 100 Hz tick over 30 s, about 0.03% of one core. The archive was 3.47 MiB. Hidden tray memory and real desktop cold start are unmeasured.
+Targets for visible Overview after settling are under 200 MiB proportional memory across the process tree, under 0.5% of one core at idle, under two seconds to a visible window, and a package under 5 MiB. Before the keyboard redesign, on a private 1080×735 Xvfb server, DMA-BUF disabled, one release launch took 1.514 s to a visible window. This is a warm-cache sample, not a cold-start guarantee. Combined PSS of the desktop and two WebKit processes fell from 183 to 179.5 MiB between 15 and 45 seconds. CPU increased by one 100 Hz tick over 30 s, about 0.03% of one core. The archive was 3.47 MiB. Hidden tray memory and real desktop cold start are unmeasured.
 
 To repeat, time process launch to first visible window with xdotool, wait 15 s, record Pss from each process's /proc/PID/smaps_rollup and fields 14 and 15 from /proc/PID/stat. Repeat 30 s later. Divide total CPU tick delta by CLK_TCK and elapsed seconds. Check for additional descendants. Record compositor, driver and display scale.
 

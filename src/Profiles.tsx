@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { Copy, Trash2, Plus, Download, Upload } from "lucide-react";
-import { hex, type Config, type Profile, type Lighting } from "./api";
+import {
+  hex,
+  type Config,
+  type Profile,
+  type RGB,
+  type Lighting,
+  parse,
+} from "./api";
 import type { Translate } from "./Controls";
 type Props = {
   c: Config;
@@ -11,6 +18,7 @@ type Props = {
   apply: (l: Lighting) => void;
   disabled: boolean;
   busy: boolean;
+  starter?: (rgb: RGB, level: number) => void;
   create: () => void;
 };
 export default function Profiles({
@@ -22,6 +30,7 @@ export default function Profiles({
   apply,
   disabled,
   busy,
+  starter,
   create,
 }: Props) {
   const [exchange, show] = useState<string | null>(null);
@@ -53,10 +62,44 @@ export default function Profiles({
         </button>
       </div>
       {!c.profiles.length && (
-        <section>
-          {t(
-            "No profiles yet. Choose lighting and save it under a name.",
-            "هنوز پروفایلی ندارید. یک نورپردازی ذخیره کنید.",
+        <section className="empty">
+          <h2>{t("Your first profile", "اولین پروفایل شما")}</h2>
+          <p>
+            {starter
+              ? t(
+                  "Pick a starting point, then fine-tune the lighting and save it under a name.",
+                  "یک حالت انتخاب کنید و پس از تنظیم نور آن را ذخیره کنید.",
+                )
+              : t(
+                  "Import a profile or create one from the lighting editor.",
+                  "یک پروفایل وارد کنید یا در صفحه نورپردازی بسازید.",
+                )}
+          </p>
+          {starter && (
+            <div className="starters">
+              {(
+                [
+                  [t("Daylight", "روز"), "#8CDEFF", 2],
+                  [t("Gaming", "بازی"), "#FF6354", 3],
+                  [t("Night", "شب"), "#C195FF", 1],
+                ] as const
+              ).map(([name, value, level]) => (
+                <button
+                  key={value}
+                  onClick={() => starter(parse(value)!, level)}
+                >
+                  <div className="sample" style={{ color: value }} aria-hidden>
+                    {["W", "A", "S", "D"].map((key) => (
+                      <span key={key}>{key}</span>
+                    ))}
+                  </div>
+                  <b>{name}</b>
+                  <small>
+                    {t("Brightness", "روشنایی")} {level} / 3
+                  </small>
+                </button>
+              ))}
+            </div>
           )}
         </section>
       )}

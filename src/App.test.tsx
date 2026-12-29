@@ -166,3 +166,20 @@ it("can adjust brightness without sending RGB", async () => {
     behavior: null,
   });
 });
+it("carries a preview color into Lighting without writing it", async () => {
+  await start();
+  click("#FF515D");
+  click("Edit lighting");
+  expect((screen.getByLabelText("HEX") as HTMLInputElement).value).toBe(
+    "#FF515D",
+  );
+  expect(api.apply).not.toHaveBeenCalled();
+});
+it("starts a profile as an unsaved draft", async () => {
+  await start();
+  click("Profiles");
+  fireEvent.click(screen.getByText("Night"));
+  expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("1");
+  expect(api.save).not.toHaveBeenCalled();
+  expect(api.apply).not.toHaveBeenCalled();
+});

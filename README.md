@@ -18,8 +18,8 @@ The local Mint 22.3 build requires glibc 2.39 or newer. Mint 22 and Ubuntu 24.04
 
 ## Using the controller
 
-- Adjust the keyboard preview with a color picker, HEX, RGB or presets. Apply sends one request. Brightness only preserves the existing color. Refresh reads hardware on demand.
-- Save, edit, duplicate or delete named profiles. Exchange profiles as versioned JSON by copying and pasting. Recent colors are kept locally.
+- Try swatches directly in Overview. Open Lighting to adjust the preview with a color picker, HEX, RGB or presets. Apply sends one request. Brightness only preserves the existing color. Refresh reads hardware on demand.
+- Start from Daylight, Gaming or Night on a supported FX506HC. These are editable drafts. Save, edit, duplicate or delete named profiles. Exchange profiles as versioned JSON by copying and pasting. Recent colors are kept locally.
 - Review experimental behavior flags separately. Firmware RGB save requires its own confirmation. No lighting changes occur at launch.
 - Choose English or Persian, configure login and use a tray on compatible desktops. No telemetry, updater or polling loop.
 

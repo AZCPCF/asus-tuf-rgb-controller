@@ -6,7 +6,10 @@ import {
   SlidersHorizontal,
   Settings,
   RefreshCw,
-  Keyboard,
+  Sun,
+  LockKeyhole,
+  PencilLine,
+  Cpu,
   ChevronRight,
   Check,
   Plus,
@@ -18,6 +21,7 @@ import {
 import {
   api,
   hex,
+  parse,
   initial,
   type Snapshot,
   type Color,
@@ -26,7 +30,8 @@ import {
   type Flags,
   type Profile,
 } from "./api";
-import { Brightness, Preview, Picker } from "./Controls";
+import { Brightness, Swatches, Picker } from "./Controls";
+import Keyboard from "./Keyboard";
 import Profiles from "./Profiles";
 
 export default function App() {
@@ -92,6 +97,14 @@ export default function App() {
     t("Hardware behavior", "رفتار سخت‌افزار"),
     t("Settings", "تنظیمات"),
   ];
+  const states = [
+    t("Boot", "راه‌اندازی"),
+    t("Awake", "بیدار"),
+    t("Sleep", "خواب"),
+    t("Keyboard", "صفحه‌کلید"),
+  ];
+  const availability = (ok: boolean) =>
+    ok ? t("Available", "در دسترس") : t("Unavailable", "در دسترس نیست");
   const icons = [LayoutDashboard, Palette, Layers, SlidersHorizontal, Settings];
   const rgb = d.modes.includes(0),
     bright = d.brightness !== null && d.max !== null;
@@ -162,7 +175,12 @@ export default function App() {
     </p>
   );
   const preview = (
-    <Preview rgb={color.rgb} level={(brightness ?? 1) / (d.max ?? 1)} t={t} />
+    <Keyboard rgb={color.rgb} level={(brightness ?? 1) / (d.max ?? 1)} />
+  );
+  const model = d.model.replace(/(FX506HC)_FX506HC$/, "$1");
+  const hint = t(
+    "The driver can’t read the current color. Changes stay here until you apply them.",
+    "خواندن رنگ فعلی ممکن نیست. تغییرات پیش از اعمال فقط اینجا نمایش داده می‌شوند.",
   );
   const slider = bright && (
     <Brightness
@@ -210,16 +228,37 @@ export default function App() {
             );
           })}
         </nav>
+        {problem && (
+          <div className="access">
+            <b>
+              <LockKeyhole />
+              {t("Preview only", "فقط پیش‌نمایش")}
+            </b>
+            <small>{problem}</small>
+            <button onClick={() => navigate(4)}>
+              {t("Diagnostics", "عیب‌یابی")}
+              <ChevronRight />
+            </button>
+          </div>
+        )}
         <footer>
           <small>{t("Community edition", "نسخه جامعه کاربری")}</small>
           <code>v{s.version}</code>
         </footer>
       </aside>
-      <main className={page === 1 ? "lighting" : ""} key={page}>
+      <main
+        className={
+          ["overview", "lighting", "profiles", "behavior", "settings"][page]
+        }
+        key={page}
+      >
         <header>
           <h1>{pages[page]}</h1>
           <div className="line">
-            <span className={"badge " + (!supported || problem ? "warn" : "")}>
+            <span
+              title={problem ?? undefined}
+              className={"badge " + (!supported || problem ? "warn" : "")}
+            >
               <i />
               {status}
             </span>
@@ -246,40 +285,74 @@ export default function App() {
             </button>
           </div>
         )}
-        {problem && page !== 4 && (
-          <div className="alert warn">
-            <Info />
-            {problem}
-          </div>
-        )}
         {page === 0 && (
           <>
-            <div className="device">
-              <Keyboard />
-              <div>
-                <b>{d.model || t("Unknown device", "دستگاه ناشناس")}</b>
-                <small>
-                  {d.led
-                    ? t("Keyboard interface detected", "رابط صفحه‌کلید یافت شد")
-                    : t("Keyboard interface unavailable", "رابط موجود نیست")}
-                </small>
+            <section className="hero">
+              <header>
+                <div className="device">
+                  <Cpu />
+                  <div>
+                    <b title={d.model}>
+                      {model || t("Unknown device", "دستگاه ناشناس")}
+                    </b>
+                    <small>
+                      {d.led
+                        ? t(
+                            "Keyboard interface detected",
+                            "رابط صفحه‌کلید یافت شد",
+                          )
+                        : t(
+                            "Keyboard interface unavailable",
+                            "رابط موجود نیست",
+                          )}
+                    </small>
+                  </div>
+                </div>
+                <button className="primary" onClick={() => navigate(1)}>
+                  <PencilLine />
+                  {t("Edit lighting", "ویرایش نور")}
+                </button>
+              </header>
+              {preview}
+              <div className="palette">
+                <div>
+                  <small>
+                    {t("Preview color", "رنگ پیش‌نمایش")}{" "}
+                    <span tabIndex={0} title={hint} aria-label={hint}>
+                      <Info />
+                    </span>
+                  </small>
+                  <code dir="ltr">{hex(color.rgb)}</code>
+                </div>
+                <Swatches
+                  rgb={color.rgb}
+                  change={(rgb) => paint({ ...color, rgb })}
+                />
+                <input
+                  aria-label={t("Custom preview color", "رنگ دلخواه")}
+                  type="color"
+                  value={hex(color.rgb)}
+                  onChange={(e) =>
+                    paint({ ...color, rgb: parse(e.target.value)! })
+                  }
+                />
               </div>
-              <button onClick={() => navigate(1)}>
-                {t("Edit lighting", "ویرایش نور")}
-                <ChevronRight />
-              </button>
-            </div>
-            {preview}
+            </section>
             <div className="grid">
-              <section>
+              <section className="quick">
+                <header>
+                  <b>
+                    <Sun />
+                    {t("Current brightness", "روشنایی فعلی")}
+                  </b>
+                  {bright && (
+                    <code>
+                      {d.brightness} / {d.max}
+                    </code>
+                  )}
+                </header>
                 {bright ? (
                   <>
-                    <header>
-                      <b>{t("Current brightness", "روشنایی فعلی")}</b>
-                      <code>
-                        {d.brightness} / {d.max}
-                      </code>
-                    </header>
                     <div className="meter">
                       {Array.from({ length: Math.min(d.max!, 16) }, (_, i) => (
                         <i
@@ -292,7 +365,19 @@ export default function App() {
                         />
                       ))}
                     </div>
-                    <button onClick={() => navigate(1)}>
+                    <button
+                      className="link"
+                      onClick={() => {
+                        navigate(1);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLInputElement>(
+                              ".brightness input",
+                            )
+                            ?.focus(),
+                        );
+                      }}
+                    >
                       {t("Adjust brightness", "تنظیم روشنایی")}
                       <ChevronRight />
                     </button>
@@ -301,11 +386,19 @@ export default function App() {
                   unavailable
                 )}
               </section>
-              <section>
+              <section className="quick">
                 <header>
-                  <b>{t("Recent profiles", "پروفایل‌های اخیر")}</b>
-                  <button title={pages[2]} onClick={() => navigate(2)}>
+                  <b>
                     <Layers />
+                    {t("Recent profiles", "پروفایل‌های اخیر")}
+                  </b>
+                  <button
+                    className="link"
+                    title={pages[2]}
+                    onClick={() => navigate(2)}
+                  >
+                    {t("View all", "نمایش همه")}
+                    <ChevronRight />
                   </button>
                 </header>
                 {c.profiles.length ? (
@@ -330,11 +423,17 @@ export default function App() {
                   <>
                     <p>
                       {t(
-                        "Save a lighting setup for quick access.",
-                        "تنظیمات نور را ذخیره کنید.",
+                        "Keep your favorite colors and brightness together.",
+                        "رنگ و روشنایی دلخواه را با هم ذخیره کنید.",
                       )}
                     </p>
-                    <button onClick={() => navigate(1)}>
+                    <button
+                      className="link"
+                      onClick={() => {
+                        edit(null);
+                        navigate(1);
+                      }}
+                    >
                       <Plus />
                       {t("New profile", "پروفایل جدید")}
                     </button>
@@ -346,7 +445,15 @@ export default function App() {
         )}
         {page === 1 && (
           <>
-            {preview}
+            <section className="studio">
+              <header>
+                <b>{editing || t("Keyboard preview", "پیش‌نمایش صفحه‌کلید")}</b>
+                <small title={hint}>
+                  {t("Draft", "پیش‌نویس")} <Info />
+                </small>
+              </header>
+              {preview}
+            </section>
             <div className="grid">
               {rgb ? (
                 <Picker
@@ -359,7 +466,18 @@ export default function App() {
                 unavailable
               )}
               <section>
-                {slider}
+                {slider}{" "}
+                {bright && rgb && (
+                  <button
+                    className="link brightnessOnly"
+                    disabled={disabled}
+                    onClick={() =>
+                      apply({ color: null, brightness, behavior: null })
+                    }
+                  >
+                    {t("Brightness only", "فقط روشنایی")}
+                  </button>
+                )}
                 {rgb && (
                   <>
                     <h3>
@@ -408,18 +526,12 @@ export default function App() {
                 <RotateCcw />
                 {t("Reset draft", "بازنشانی")}
               </button>
-              {bright && rgb && (
-                <button
-                  disabled={disabled}
-                  onClick={() =>
-                    apply({ color: null, brightness, behavior: null })
-                  }
-                >
-                  {t("Brightness only", "فقط روشنایی")}
-                </button>
-              )}
               {rgb && (
-                <button disabled={disabled} onClick={() => ask("firmware")}>
+                <button
+                  className="secondary"
+                  disabled={disabled}
+                  onClick={() => ask("firmware")}
+                >
                   {t("Save to BIOS", "ذخیره در بایوس")}
                 </button>
               )}
@@ -428,7 +540,9 @@ export default function App() {
                 onClick={() => ask("profile")}
               >
                 <Save />
-                {editing || t("Save profile", "ذخیره پروفایل")}
+                {editing
+                  ? t("Update profile", "به‌روزرسانی پروفایل")
+                  : t("Save profile", "ذخیره پروفایل")}
               </button>
               {applyButton}
             </div>
@@ -437,6 +551,17 @@ export default function App() {
         {page === 2 && (
           <Profiles
             {...{ c, t, save, task, load, apply, disabled, busy }}
+            starter={
+              rgb && bright && d.max === 3
+                ? (rgb, level) => {
+                    paint({ ...initial, rgb });
+                    dim(level);
+                    flags(null);
+                    edit(null);
+                    navigate(1);
+                  }
+                : undefined
+            }
             create={() => {
               edit(null);
               navigate(1);
@@ -469,12 +594,7 @@ export default function App() {
                 </label>
                 {behavior && (
                   <>
-                    {[
-                      t("Boot", "راه‌اندازی"),
-                      t("Awake", "بیدار"),
-                      t("Sleep", "خواب"),
-                      t("Keyboard", "صفحه‌کلید"),
-                    ].map((x, i) => (
+                    {states.map((x, i) => (
                       <label key={i}>
                         <input
                           type="checkbox"
@@ -528,7 +648,9 @@ export default function App() {
                 <label key={k}>
                   <input
                     type="checkbox"
-                    disabled={busy}
+                    disabled={
+                      busy || (k === "minimized" && (!c.login || !c.tray))
+                    }
                     checked={c[k]}
                     onChange={() => task(() => save({ [k]: !c[k] }))}
                   />
@@ -544,21 +666,43 @@ export default function App() {
             </section>
             <section>
               <b>{t("Diagnostics", "عیب‌یابی")}</b>
-              <pre dir="ltr">
+              <dl className="facts">
                 {[
-                  d.model,
-                  "LED: " + d.led,
-                  "Brightness: " +
-                    (d.brightness ?? "unknown") +
-                    " / " +
-                    (d.max ?? "unknown"),
-                  "RGB modes: " + (d.modes.join(", ") || "none"),
-                  "State flags: " + d.behavior,
-                  "Tray: " + s.tray,
-                  problem ||
-                    "PolicyKit files present · Authorization required on write",
-                ].join("\n")}
-              </pre>
+                  [t("Device", "دستگاه"), model || "—"],
+                  [
+                    t("Keyboard interface", "رابط صفحه‌کلید"),
+                    availability(d.led),
+                  ],
+                  [
+                    t("Brightness", "روشنایی"),
+                    bright ? d.brightness + " / " + d.max : "—",
+                  ],
+                  [
+                    t("RGB modes", "حالت‌های نور"),
+                    d.modes.length ? d.modes.join(", ") : "—",
+                  ],
+                  [
+                    t("Behavior controls", "کنترل رفتار"),
+                    availability(d.behavior),
+                  ],
+                  [
+                    t("System tray", "سینی سیستم"),
+                    s.tray ? t("Active", "فعال") : t("Inactive", "غیرفعال"),
+                  ],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd dir="auto">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>
+                {problem ||
+                  t(
+                    "PolicyKit will ask for authorization when you change the keyboard.",
+                    "تغییر نور صفحه‌کلید نیاز به مجوز دارد.",
+                  )}
+              </p>
               <small>
                 {t(
                   "Independent community project. No affiliation with ASUS.",
@@ -640,10 +784,21 @@ export default function App() {
                       " will be sent to firmware and may survive reboot. Brightness, behavior and login settings are separate.",
                       " در میان‌افزار ذخیره می‌شود و ممکن است ماندگار باشد. مستقل از ورود و روشنایی است.",
                     )
-                  : t("Persistence is unknown.", "ماندگاری نامشخص است.") +
-                    " · " +
-                    request?.behavior?.map(Number).join(" ")}
+                  : t(
+                      "These settings may persist. Review each one before applying.",
+                      "این موارد ممکن است ماندگار باشند. پیش از اعمال بررسی کنید.",
+                    )}
               </p>
+            )}
+            {dialog === "behavior" && (
+              <dl className="facts">
+                {request?.behavior?.map((v, i) => (
+                  <div key={i}>
+                    <dt>{states[i]}</dt>
+                    <dd>{v ? t("On", "روشن") : t("Off", "خاموش")}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
             <div className="actions">
               <button type="button" onClick={() => ask(null)}>
