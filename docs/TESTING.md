@@ -71,3 +71,19 @@ On the FX506HC under Mint 22.3, the installed 0.1.2 binary and the optimized rel
 The 200 MiB target applies to the settled open editor. It is not a peak limit. Median tray menu selection to visible page change was 65 ms on 0.1.2 and 35 and 62 ms in the two optimized runs. On a separate private Xvfb desktop, 20 alternating red and cyan preview clicks gave a median 62 ms to a changed key pixel on 0.1.2 and 60 ms on the optimized build. These small samples check for regressions and do not establish a guaranteed speedup.
 
 Run `TUF_BENCH_OPEN=1 scripts/test-tray.sh` to exercise the navigation sequence on Xvfb. Pass a release binary path as the first argument to compare builds. Use a single test build at a time. Xvfb memory differs from the hardware desktop. To repeat on Mint, quit the previous instance, launch the release build and sum the Pss and SwapPss lines in /proc/PID/smaps_rollup for the app and each child at the intervals above. Alternate Profiles and Overview ten times without applying a profile.
+
+## Installed 0.1.3 on the FX506HC
+
+The local Mint 22.3 amd64 package was installed over 0.1.2 on kernel 6.14.0-37-generic. Its executable matched the extracted package. The login entry and saved minimized and tray settings were enabled. The installed command `/usr/bin/tuf-rgb-controller --login` ran in the existing X11 session. This exercises the login path without a logout or cold boot.
+
+| Desktop state | Combined PSS (MiB) |
+| --- | ---: |
+| Login after 7 s, no WebKit child | 35.4 |
+| Open after 12 s | 196.5 |
+| Open after another 15 s | 193.0 |
+| Closed to tray after 12 s, renderer exited | 128.1 |
+| Reopened after 12 s | 194.7 |
+
+SwapPSS was zero. The open process tree consumed 0.07% of one core over the 15 s idle interval. From a second launch to a painted keyboard, first open took 2.109 s and reopening took 0.412 s. First paint slightly exceeded the two-second goal. Secondary launchers reported a missing AT-SPI bus socket. Screen reader integration was not verified.
+
+In a separate isolated Xvfb session, the installed binary took 1.804 s to paint with the X11 defaults. For 20 clicks per category the median and 95th percentile were 65 and 82 ms for preview color changes, 56 and 79 ms for navigation. A system-renderer comparison run measured 35 and 43 ms for color changes and 35 and 58 ms for navigation. These are individual runs on a virtual display. The optimized path trades some latency in this comparison for lower resident memory. No physical lighting changes were requested.

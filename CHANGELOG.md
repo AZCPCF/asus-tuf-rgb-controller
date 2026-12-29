@@ -1,3 +1,7 @@
+# 0.1.3
+
+Reduce memory use in the open editor on X11. Draw the keyboard glow and shadow without full-board blur filters. Add an optional navigation stress test and report swap separately. Wayland keeps its default renderer. Lighting permissions, settings and login behavior are unchanged.
+
 # 0.1.2
 
 Minimized login starts without a webview on supported desktops. Closing to tray or using Minimize to tray releases the renderer while preserving the lighting draft. The FX506HC editor labels mode 0 Static after physical confirmation at Normal speed. Hardware permissions are unchanged.

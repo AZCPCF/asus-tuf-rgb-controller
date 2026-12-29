@@ -31,3 +31,5 @@
 - [x] Install 0.1.2 locally and verify tray memory and window reactivation on Mint
 - [x] Publish v0.1.2 and verify the signed APT upgrade from 0.1.1
 - [x] Measure settled open editor below 200 MiB PSS on Mint X11 and compare preview latency
+- [x] Package, install and test 0.1.3 on FX506HC with Mint X11, including login command, idle CPU, memory, tray teardown and reactivation
+- [ ] Verify a full desktop login after sign-out and repeat first-paint timing
