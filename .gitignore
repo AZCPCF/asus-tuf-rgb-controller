@@ -1,0 +1,8 @@
+.build/
+node_modules/
+dist/
+target/
+*.tsbuildinfo
+*.deb
+*.AppImage
+.env*

@@ -1,0 +1,15 @@
+# Release checklist
+- [x] 0 Inspect workspace, Git, hardware and prerequisites
+- [x] 0 Verify driver, plan architecture and identify risks
+- [ ] 1 Discover LED, validate mode and brightness, test fixtures
+- [ ] 2 Restrict helper, add policy, test failures
+- [ ] 3 Build desktop shell, overview, lighting and preview
+- [ ] 4 Add verified controls, profiles, exchange and firmware confirmation
+- [ ] 5 Persist settings, integrate login, tray and diagnostics
+- [ ] 6 Package desktop and policy, verify dependencies
+- [ ] 6 Test system installation and removal
+- [ ] 7 Run tests, lint, build and fix regressions
+- [ ] 7 Measure desktop resource use
+- [ ] 8 Document, configure CI, review changes and secrets
+- [ ] 8 Publish repository
+- [ ] 8 Release tagged artifacts
