@@ -3,17 +3,17 @@ name="tuf-rgb-controller"
 version="0.1.0"
 edition="2021"
 description="Community keyboard lighting controls for ASUS TUF laptops"
-authors=["AZCPCF"]
+authors= ["AZCPCF"]
 license="MIT"
 [build-dependencies]
-tauri-build="2"
+tauri-build= { version = "2", features = [] }
 [dependencies]
-tauri={version="2",features=["tray-icon"]}
+tauri= {version="2",features= ["tray-icon"] }
 tauri-plugin-autostart="2"
 tauri-plugin-single-instance="2"
-serde={version="1",features=["derive"]}
+serde= {version="1",features= ["derive"] }
 serde_json="1"
-tuf-hardware={path="../hardware"}
+tuf-hardware= {path="../hardware"}
 [profile.release]
 strip=true
 opt-level="s"

@@ -5,7 +5,7 @@
 - [x] 2 Restrict helper, add policy, test failures
 - [x] 3 Build desktop shell, overview, lighting and preview
 - [x] 4 Add verified controls, profiles, exchange and firmware confirmation
-- [ ] 5 Persist settings, integrate login, tray and diagnostics
+- [x] 5 Persist settings, integrate login, tray and diagnostics
 - [ ] 6 Package desktop and policy, verify dependencies
 - [ ] 6 Test system installation and removal
 - [ ] 7 Run tests, lint, build and fix regressions

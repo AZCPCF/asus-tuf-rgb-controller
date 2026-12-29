@@ -46,7 +46,18 @@ export default function App() {
     if (reset) dim(next.device.brightness);
   }
   useEffect(() => {
-    refresh(true).catch((e) => fail(String(e)));
+    const status = () => {
+      go(0);
+      refresh(true).catch((e) => fail(String(e)));
+    };
+    const profiles = () => go(2);
+    status();
+    window.addEventListener("status", status);
+    window.addEventListener("profiles", profiles);
+    return () => {
+      window.removeEventListener("status", status);
+      window.removeEventListener("profiles", profiles);
+    };
   }, []);
   async function task(fn: () => Promise<void>, success = "") {
     if (busy) return;

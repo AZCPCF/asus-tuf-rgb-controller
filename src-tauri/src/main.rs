@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod config;
+mod desktop;
 mod permissions;
 use config::Config;
 use tauri::AppHandle;
@@ -12,7 +13,17 @@ fn path(app: &AppHandle) -> Result<std::path::PathBuf> {
 }
 #[tauri::command]
 fn save(app: AppHandle, mut config: Config) -> Result<Config> {
-    config.store(&path(&app)?)?;
+    let previous = desktop::settings(&app)?;
+    let changed = config.login != previous.login;
+    if changed {
+        desktop::login(&app, config.login)?
+    }
+    if let Err(e) = config.store(&path(&app)?) {
+        if changed {
+            let _ = desktop::login(&app, previous.login);
+        }
+        return Err(e);
+    }
     Ok(config)
 }
 use tauri::Manager;
@@ -33,7 +44,7 @@ async fn firmware(color: Color) -> Result<()> {
 #[tauri::command]
 fn snapshot(app: AppHandle) -> Result<serde_json::Value> {
     Ok(
-        serde_json::json!({"config":Config::read(&path(&app)?)?,"tray":false,"device":tuf_hardware::detect(),"problem":permissions::diagnostic(),"version":env!("CARGO_PKG_VERSION")}),
+        serde_json::json!({"config":desktop::settings(&app)?,"tray":app.tray_by_id("keyboard").is_some(),"device":tuf_hardware::detect(),"problem":permissions::diagnostic(),"version":env!("CARGO_PKG_VERSION")}),
     )
 }
 fn main() {
@@ -47,8 +58,17 @@ fn main() {
         std::process::exit(1)
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            desktop::show(app)
+        }))
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .app_name("tuf-rgb-controller")
+                .arg("--login")
+                .build(),
+        )
         .setup(|app| {
-            app.get_webview_window("main").unwrap().show()?;
+            desktop::start(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![snapshot, save, apply, firmware])
