@@ -1,10 +1,15 @@
 use std::{path::Path, process::Command, sync::Mutex};
 use tuf_hardware::{Operation, Result};
 const PK: &str = "/usr/bin/pkexec";
+const TEMPORARY: &str = "/usr/libexec/tuf-lighting";
 const HELPER: &str = "/usr/libexec/tuf-hardware";
 pub fn diagnostic() -> Option<String> {
     for (path, message) in [
         (PK, "PolicyKit unavailable. Install pkexec."),
+        (
+            TEMPORARY,
+            "Install the updated Debian package for temporary lighting.",
+        ),
         (HELPER, "Install the Debian package for hardware access."),
         (
             "/usr/share/polkit-1/actions/io.github.azcpcf.tufrgb.policy",
@@ -25,10 +30,11 @@ pub fn write(op: Operation) -> Result<()> {
     if let Some(error) = diagnostic() {
         return Err(error);
     }
+    let helper = if op.is_temporary() { TEMPORARY } else { HELPER };
     let output = Command::new(PK)
         .args([
             "--disable-internal-agent",
-            HELPER,
+            helper,
             &serde_json::to_string(&op).map_err(|e| e.to_string())?,
         ])
         .output()

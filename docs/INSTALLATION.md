@@ -9,9 +9,17 @@ sudo apt install ./asus-tuf-rgb-controller_amd64.deb
 tuf-rgb-controller
 ```
 
-Alternatively open the package with your graphical installer. Launch from Utilities as a regular user. The desktop asks for administrator authentication on changes. Never enter a password into the application. Review Overview and Settings first. Adjust a draft in Lighting. Brightness only leaves RGB untouched. Apply sends the draft now. Save to BIOS sends the RGB command separately after confirmation. Profiles can be copied as versioned JSON through Export JSON and Import JSON.
+Alternatively open the package with your graphical installer. Launch from Utilities as a regular user. The default is administrator authentication for each change. Never enter a password into the application. Review Overview and Settings first. Adjust a draft in Lighting. Brightness only leaves RGB untouched. Apply sends the draft now. Save to BIOS sends the RGB command separately after confirmation. Profiles can be copied as versioned JSON through Export JSON and Import JSON.
 
 The first run enables launch at login. Settings can disable it. Only login launches minimize, and only with a detected tray watcher and successful icon creation. Closing hides the window in that case. Use Quit from the tray to exit. If the panel disappears, relaunch to show the existing window. No lighting is applied on login.
+
+## Optional password-free temporary lighting
+
+Version 0.1.1 uses a dedicated system group named `tuf-rgb-lighting`. An administrator can create this group and enroll only trusted desktop accounts after reviewing [the security scope](../SECURITY.md). Installation does not create memberships. Check for an existing group with the same name first. After membership changes, sign out completely and sign in again. Check group membership with `id -nG`.
+
+On systems with JavaScript PolicyKit rules, temporary color and brightness requests from an enrolled active local account can then run without prompts across logins. All applications in that session share this access. To stop it, have the administrator remove the membership and sign out. Removing the package removes both helpers, the actions and the rule. Administrator-managed memberships survive removal and would take effect again on reinstall.
+
+If a profile still prompts, check whether it includes behavior flags. BIOS saves and behavior changes always require administrator approval. Check that the session is active and local and that the installed package contains both executables under /usr/libexec. A missing rule or unsupported rule engine leaves administrator authentication in place.
 
 ## Troubleshooting
 - Missing helper or policy means preview only. Reinstall the package and check `pkaction --action-id io.github.azcpcf.tufrgb.write`. For authorization failures check your desktop agent and active session.

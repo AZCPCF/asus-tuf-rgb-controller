@@ -31,3 +31,9 @@ To repeat, time process launch to first visible window with xdotool, wait 15 s, 
 - [ ] Only if the owner accepts losing the current unreadable RGB setting, disable behavior, choose #00B4FF and Normal, then Apply. Record visible response. Do not iterate modes.
 - [ ] Only if the owner explicitly wants firmware persistence and knows how to restore a preferred color, review the BIOS dialog, first cancel, then confirm once. Reboot with autostart disabled and record visible results. Leave this unchecked otherwise. Do not test experimental behavior writes without separate model evidence.
 - [ ] Test login with and without a watcher. Verify no authentication or hardware change, reopen, choose a profile, quit and disable login. Remove package and verify profiles remain, system action and helper are gone.
+
+## 0.1.1 permission tests
+
+Run `node tests/check-policy.mjs` to exercise the rule against mocked subjects and check the XML defaults. The package check repeats these assertions on the extracted files. Hardware fixtures cover mixed requests, BIOS rejection, paths, invalid values and volatile commands. The CLI test also checks the temporary executable selects the restricted handler.
+
+On an installed test system, inspect both actions with pkaction. Check the temporary action in an opted-in active local session, an unenrolled account, and a remote session. Verify the protected action still requires authentication without approving any firmware write. Repeat after logout and login, then remove membership and verify access reverts. Live authorization tests remain pending.

@@ -699,8 +699,8 @@ export default function App() {
               <p>
                 {problem ||
                   t(
-                    "PolicyKit will ask for authorization when you change the keyboard.",
-                    "تغییر نور صفحه‌کلید نیاز به مجوز دارد.",
+                    "Members of tuf-rgb-lighting can change temporary color and brightness without a password on the active local desktop. BIOS and behavior changes require administrator approval.",
+                    "اعضای گروه tuf-rgb-lighting در نشست محلی فعال برای رنگ موقت و روشنایی به گذرواژه نیاز ندارند. ذخیره در بایوس و تغییر رفتار نیاز به تأیید مدیر دارد.",
                   )}
               </p>
               <small>

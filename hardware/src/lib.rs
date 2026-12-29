@@ -102,6 +102,12 @@ pub enum Operation {
     Firmware(Color),
 }
 impl Operation {
+    // Positive allowlist shared by the desktop and the dedicated helper.
+    // Unknown operations always require the administrator route.
+    pub fn is_temporary(&self) -> bool {
+        matches!(self, Self::Apply(Lighting { behavior: None, .. }))
+    }
+
     fn commands(&self, d: &Device) -> Result<Vec<(&'static str, String)>> {
         let mut out = vec![];
         match self {
@@ -132,11 +138,26 @@ impl Operation {
         Ok(out)
     }
 }
-fn run(sys: &Path, request: &str) -> Result<()> {
+fn decode(request: &str) -> Result<Operation> {
     if request.len() > 512 {
         return Err("Request too large".into());
     }
-    let op: Operation = serde_json::from_str(request).map_err(|_| "Invalid operation or values")?;
+    serde_json::from_str(request).map_err(|_| "Invalid operation or values".into())
+}
+
+fn run(sys: &Path, request: &str) -> Result<()> {
+    write(sys, decode(request)?)
+}
+
+fn temporary(sys: &Path, request: &str) -> Result<()> {
+    let op = decode(request)?;
+    if !op.is_temporary() {
+        return Err("Only temporary color and brightness are allowed".into());
+    }
+    write(sys, op)
+}
+
+fn write(sys: &Path, op: Operation) -> Result<()> {
     let commands = op.commands(&discover(sys))?;
     for (name, value) in commands {
         use std::io::Write;
@@ -148,6 +169,10 @@ fn run(sys: &Path, request: &str) -> Result<()> {
     }
     Ok(())
 }
+pub fn execute_temporary(request: &str) -> Result<()> {
+    temporary(Path::new("/sys"), request)
+}
+
 pub fn execute(request: &str) -> Result<()> {
     run(Path::new("/sys"), request)
 }
@@ -242,5 +267,32 @@ mod tests {
         assert_eq!(read(&led, "kbd_rgb_state"), "0 1 0 0 1");
         fs::remove_file(led.join("brightness")).unwrap();
         assert!(run(root, r#"{"apply":{"brightness":0}}"#).is_err());
+    }
+
+    #[test]
+    fn temporary_only_allows_validated_volatile_changes() {
+        let tmp = fixture();
+        let sys = tmp.path();
+        let led = sys.join(LED);
+        for bad in [
+            r#"{"firmware":{"rgb":[1,2,3],"mode":0,"speed":1}}"#,
+            r#"{"apply":{"brightness":1,"behavior":[true,false,false,true]}}"#,
+            r#"{"apply":{"brightness":1,"color":{"rgb":[1,2,3],"mode":9,"speed":1}}}"#,
+            r#"{"apply":{"brightness":4}}"#,
+            r#"{"apply":{"brightness":1,"cmd":1}}"#,
+            r#"{"apply":{"brightness":1,"path":"/tmp"}}"#,
+            r#"{"apply":{}}"#,
+        ] {
+            assert!(temporary(sys, bad).is_err());
+        }
+        assert_eq!(read(&led, "brightness"), "2");
+        assert_eq!(read(&led, "kbd_rgb_mode"), "");
+        assert_eq!(read(&led, "kbd_rgb_state"), "");
+        temporary(sys,r#"{"apply":{"color":{"rgb":[0,180,255],"mode":0,"speed":1},"brightness":1,"behavior":null}}"#).unwrap();
+        assert_eq!(read(&led, "kbd_rgb_mode"), "0 0 0 180 255 1");
+        assert_eq!(read(&led, "brightness"), "1");
+        temporary(sys, r#"{"apply":{"brightness":0}}"#).unwrap();
+        assert_eq!(read(&led, "brightness"), "0");
+        assert_eq!(read(&led, "kbd_rgb_state"), "");
     }
 }
