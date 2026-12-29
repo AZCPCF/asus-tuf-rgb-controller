@@ -10,7 +10,7 @@
 - [ ] 6 Test system installation and removal
 - [x] 7 Run tests, lint, build and fix regressions
 - [x] 7 Measure desktop resource use
-- [ ] 8 Document, configure CI, review changes and secrets
+- [x] 8 Document, configure CI, review changes and secrets
 - [ ] 8 Publish repository
 - [ ] 8 Release tagged artifacts
 

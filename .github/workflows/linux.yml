@@ -1,0 +1,72 @@
+name: Linux
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container: node:22-bookworm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev pkg-config build-essential pkexec
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@1.94.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            hardware
+            src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm exec tsc && pnpm test
+      - run: |
+          for crate in hardware src-tauri; do
+            cargo fmt --manifest-path "$crate/Cargo.toml" --check
+          done
+          cargo test --manifest-path hardware/Cargo.toml --locked
+          cargo clippy --manifest-path hardware/Cargo.toml --locked --all-targets -- -D warnings
+      - run: scripts/package.sh
+      - working-directory: src-tauri
+        run: |
+          cargo clippy --locked --release --features tauri/custom-protocol --all-targets -- -D warnings
+          cargo test --locked --release --features tauri/custom-protocol
+      - run: |
+          scripts/test-package.sh
+          apt-get -s install ./release/asus-tuf-rgb-controller_amd64.deb
+          cd release && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-amd64
+          path: release/
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: debian-amd64
+          path: release
+      - run: gh release create v0.1.0 --verify-tag --title "ASUS TUF RGB Controller 0.1.0" --notes-file CHANGELOG.md release/*
+        env:
+          GH_TOKEN: ${{ github.token }}

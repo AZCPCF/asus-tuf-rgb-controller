@@ -4,3 +4,10 @@ React owns a draft and explicit actions. The desktop process reads DMI and LED m
 Match exact DMI and argument headings independently. Add a model only after reviewing evidence and adding fixtures. Version 1 accepts only mode zero. State uses command zero alone, separately opted in because the driver documents flag positions but does not guarantee persistence semantics. RGB save excludes state and brightness. Multi-file writes cannot be atomic. Report partial failure and refresh brightness. Never infer RGB readback.
 
 Risks include firmware variation, unavailable authorization agents, tray extensions and WebKit memory overhead. Fall back to read-only diagnostics and a visible window. Use Debian packaging for root-owned resources.
+
+## Modules
+- src/api.ts defines IPC types and conversion functions. App.tsx orchestrates page state and dialogs. Controls.tsx renders local edits and Profiles.tsx handles profile management. English and Persian strings are paired at use sites.
+- src-tauri/src/main.rs registers four commands. snapshot reads the current device and settings, save manages a revisioned settings file, and apply and firmware delegate blocking authorization to a worker only on demand.
+- config.rs validates and atomically renames JSON. desktop.rs integrates the [Tauri autostart plugin](https://v2.tauri.app/plugin/autostart/), single-instance handling and a watcher-dependent tray. permissions.rs invokes the fixed helper.
+- hardware/src/lib.rs holds the device registry, typed serialization and preflight checks. main.rs provides the small CLI. Tests inject an alternate root into private functions only.
+- packaging/ contains the PolicyKit definition. scripts/package.sh builds and bundles. The tag job runs only after the Linux verification job succeeds.

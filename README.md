@@ -1,0 +1,49 @@
+# ASUS TUF RGB Controller
+
+Independent Linux keyboard lighting utility for the ASUS TUF Gaming F15 FX506HC. Built with Tauri 2, Rust, React and TypeScript. This community project is unaffiliated with ASUS.
+
+![Lighting editor with a blue keyboard preview and brightness controls](docs/lighting.png)
+
+## Install
+
+Use the amd64 Debian package and checksum from a verified build. From their directory run
+
+```sh
+sha256sum -c SHA256SUMS
+sudo apt install ./asus-tuf-rgb-controller_amd64.deb
+tuf-rgb-controller
+```
+
+The local Mint 22.3 build requires glibc 2.39 or newer. Mint 22 and Ubuntu 24.04 are the initial distribution targets. CI is configured for Debian 12. Other versions remain unverified. See [installation and removal](docs/INSTALLATION.md) for runtime dependencies, login and troubleshooting.
+
+## Using the controller
+
+- Adjust the keyboard preview with a color picker, HEX, RGB or presets. Apply sends one request. Brightness only preserves the existing color. Refresh reads hardware on demand.
+- Save, edit, duplicate or delete named profiles. Exchange profiles as versioned JSON by copying and pasting. Recent colors are kept locally.
+- Review experimental behavior flags separately. Firmware RGB save requires its own confirmation. No lighting changes occur at launch.
+- Choose English or Persian, configure login and use a tray on compatible desktops. No telemetry, updater or polling loop.
+
+![Overview with hardware detection and brightness](docs/overview.png)
+
+Both captures show the actual production app before system installation. The missing helper warning is expected in this state. The keyboard graphic renders a draft. The driver cannot report the current RGB color.
+
+## Compatibility
+
+| Laptop | Available evidence | Limitations |
+| --- | --- | --- |
+| TUF Gaming F15 FX506HC | Real device discovery on kernel 6.14, brightness 0–3, owner-tested mode 0 color | Full effect behavior, BIOS persistence and behavior flags need physical validation |
+| Other models | Read-only diagnostics | No writes enabled |
+
+If controls are missing, check Settings, the exact DMI string and the LED argument headings. Install the Debian package for the privileged helper and use a desktop PolicyKit agent. Never launch the GUI as root. See [hardware support](docs/HARDWARE_SUPPORT.md) and [security](SECURITY.md).
+
+## Development
+
+After installing [build dependencies](docs/DEVELOPMENT.md), run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm tauri dev
+```
+
+Build with `scripts/package.sh`. Artifacts appear in release/. Review [architecture](docs/ARCHITECTURE.md), [tests and measurements](docs/TESTING.md), [milestones](docs/MILESTONES.md) and [contribution guidance](CONTRIBUTING.md) before proposing a change. Include fixture tests for new hardware. Licensed under [MIT](LICENSE).
