@@ -1,0 +1,30 @@
+Types: deb
+URIs: https://azcpcf.github.io/asus-tuf-rgb-controller/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By:
+ -----BEGIN PGP PUBLIC KEY BLOCK-----
+ .
+ mQGNBGszXcABDADUJTeuPaCCMi/nyO+wSdFxh6Vhzd9w9SBJKvG7FoXRJrMDMq+V
+ DCHziOSGe8NciRgXzjmC/WIpwHpxZ/8xW5ZOJ3+z0wRcRLvf4bmw5nVWYo7MnSuY
+ NUnBgGQNhpfZBTdDbqPMy4M81GWgJ8Gp1Fzb5PspC7v+YaM95/+gCRkyCv9lcraF
+ tIibunKB3ikhwr+aXdidJKztyhM1zEyoHaORutfZhYvxRI/Ex9xaSXzaMUF1dOPx
+ u0hqn3txhu6RgnR8r0PDTzphkRKRfUy6QAUO3mT7w40jkGk3+nTOILVrzyfRp3Dt
+ c0dRTo9V+CPQfraiIIyeGm6ZrlWrv4vzMow4D0lR/mHjzcoT4yrsxSiysREphQOT
+ Bhlqr0E9+fT/zJ82UGmPev6UxrTdzlJmu84EWL7kvItBe/WCTX83RkZ+qmv9abS5
+ ydWMcsh9k/swMDur3y8XLxkmMQ7+kZy+RO8E5jME61V+DFSRmPeDCB92FeWv+Esn
+ lXxPxlpmui3SnBcAEQEAAbRLQVNVUyBUVUYgUkdCIENvbnRyb2xsZXIgQ29tbXVu
+ aXR5IEFyY2hpdmUgPEFaQ1BDRkB1c2Vycy5ub3JlcGx5LmdpdGh1Yi5jb20+iQHR
+ BBMBCgA7FiEEbFzu7Rz7O6/nQ2cn1IlfgTvvmPIFAmszXcACGwMFCwkIBwICIgIG
+ FQoJCAsCBBYCAwECHgcCF4AACgkQ1IlfgTvvmPJF4Av/R22kQyI4KiFWN4GDedbV
+ 3V1pH2mgMeot0XD8p2oC2kECLDJsoA6dmMK9r3RcIAphnQNfPjDRWmjOP1b3LYG8
+ rJsDXfRKX35iTeWR8fkfv03gnvaq+Q6ywlZZbUB4/bcAgHEtAu0iV6fnDGKy00KU
+ W8+TsojOIL2alFNbfdrbRMhMeh5Tu6DkOlgvDUpUn2mC1cbq2mhpqzMlN4McanKN
+ 2D5mc7He0h8WlYdCEMlOYOKZsiDn1PrCQSRKGfjCP+ylh6In4NxbkJSLA7VJmbRt
+ Grk/5iQHZSv0n6eF58mpdkG3o1OtWbIzvaiW5tDdoE1zyxaOQ0JdT+Y/wv9gqI/F
+ MErrl9JqYF3HaYBgRq+1/Y1fjWumUd3JejoU5AaVp63e9k70CAXfq76Dee2cH2Bl
+ hfEl4BB7mEq37mkGdrFI8DSiUlFZQhMENY+jmh5QOMPQUCgEq60VgOOsCM143dyG
+ +JKzLgzPsvtpvOdRzriht65hX4Wcm0DFmyTIAHx4k0Ud
+ =CBXK
+ -----END PGP PUBLIC KEY BLOCK-----

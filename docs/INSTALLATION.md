@@ -1,4 +1,8 @@
 # Installation and removal
+
+For package-manager updates, [add the signed APT source](../README.md#apt-repository) once and run `sudo apt install asus-tuf-rgb-controller`. See [APT repository details](APT.md) for removal and verification.
+
+## Standalone Debian package
 Use an amd64 desktop with a PolicyKit authentication agent, GTK 3, WebKitGTK 4.1, Ayatana AppIndicator and an ASUS WMI kernel interface. Mint 22.x and Ubuntu 24.04 are the primary targets for the local glibc 2.39 build. Debian 12 compatibility depends on a build made on the older baseline. GitHub releases are built on Debian 12. Check with `getconf GNU_LIBC_VERSION` and `dpkg-deb -I`. Do not replace system glibc.
 
 From the directory containing the package and checksum, run

@@ -6,6 +6,24 @@ Independent Linux keyboard lighting utility for the ASUS TUF Gaming F15 FX506HC.
 
 ## Install
 
+### APT repository
+
+On Linux Mint 22, Ubuntu 24.04 or Debian 12 amd64 with curl and APT 2.4+, add this signed repository once. The checksum verifies the source file and its embedded public key.
+
+```sh
+src=$(mktemp) &&
+curl -fsSL https://azcpcf.github.io/asus-tuf-rgb-controller/asus-tuf-rgb-controller.sources -o "$src" &&
+echo "8593898d47f66698d2bee0edef669c873bac0e549a8176bbb20bb276a1b838cd  $src" | sha256sum -c - &&
+sudo install -m 644 "$src" /etc/apt/sources.list.d/asus-tuf-rgb-controller.sources &&
+rm "$src" &&
+sudo apt update &&
+sudo apt install asus-tuf-rgb-controller
+```
+
+Launch `tuf-rgb-controller` as your regular user. Future versions published to this repository are available through normal APT upgrades. [Repository details, fingerprint and removal](docs/APT.md)
+
+### Standalone installer
+
 Download the amd64 Debian package and SHA256SUMS from the [latest release](https://github.com/AZCPCF/asus-tuf-rgb-controller/releases/latest). From their directory run
 
 ```sh

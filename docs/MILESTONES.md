@@ -23,3 +23,5 @@
 - [ ] Revisit standalone distribution once the system helper can be deployed separately
 
 - [x] Refine lighting controls and keyboard artwork, verify native layouts at 1080×735 and 790×600
+- [x] Publish v0.1.1 and verify the release assets
+- [x] Sign the amd64 APT archive, test live installation resolution and verify the downloaded Debian package
