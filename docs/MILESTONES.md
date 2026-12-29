@@ -3,8 +3,8 @@
 - [x] 0 Verify driver, plan architecture and identify risks
 - [x] 1 Discover LED, validate mode and brightness, test fixtures
 - [x] 2 Restrict helper, add policy, test failures
-- [ ] 3 Build desktop shell, overview, lighting and preview
-- [ ] 4 Add verified controls, profiles, exchange and firmware confirmation
+- [x] 3 Build desktop shell, overview, lighting and preview
+- [x] 4 Add verified controls, profiles, exchange and firmware confirmation
 - [ ] 5 Persist settings, integrate login, tray and diagnostics
 - [ ] 6 Package desktop and policy, verify dependencies
 - [ ] 6 Test system installation and removal

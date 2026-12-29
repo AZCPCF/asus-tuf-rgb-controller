@@ -6,3 +6,4 @@ target/
 *.deb
 *.AppImage
 .env*
+/src-tauri/gen/
