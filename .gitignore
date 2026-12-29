@@ -7,3 +7,4 @@ target/
 *.AppImage
 .env*
 /src-tauri/gen/
+/release/
